@@ -123,6 +123,14 @@ interface PlaylistDao {
     @Insert
     suspend fun insert(playlist: Playlist): Long
 
+    /** A new playlist with its entries (their positions already set) in one go: an import cut off half way leaves no empty playlist behind. */
+    @Transaction
+    suspend fun insertWithEntries(playlist: Playlist, entries: List<PlaylistEntry>): Long {
+        val id = insert(playlist)
+        insertEntries(entries.map { it.copy(playlistId = id) })
+        return id
+    }
+
     @Insert
     suspend fun insertEntries(entries: List<PlaylistEntry>)
 
