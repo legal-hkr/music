@@ -1,0 +1,7 @@
+v0.3.6
+
+Changes:
+- “New playlist” is now a labeled button at the bottom center that expands into Create and Import
+- A playlist import interrupted midway no longer leaves an empty playlist
+- Icons are now filled, as in newer Android apps; icons for unselected or unset items stay outlined
+- Updated build tools
