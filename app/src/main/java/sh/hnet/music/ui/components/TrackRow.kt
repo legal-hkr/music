@@ -192,7 +192,7 @@ private fun TrackMenu(track: LibraryTrack, expanded: Boolean, navigation: TrackN
             }
             if (starring != null) {
                 val starred = starring.isStarred(track)
-                MenuItem(stringResource(if (starred) R.string.menu_unstar else R.string.menu_star), if (starred) R.drawable.ic_star_filled else R.drawable.ic_star, 3, items) {
+                MenuItem(stringResource(if (starred) R.string.menu_unstar else R.string.menu_star), if (starred) R.drawable.ic_star else R.drawable.ic_star_outlined, 3, items) {
                     onDismiss()
                     starring.set(track, !starred)
                 }

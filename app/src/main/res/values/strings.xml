@@ -256,8 +256,9 @@
     <string name="label_sort_recently_changed">Recently changed</string>
     <string name="label_sort_name">Name</string>
     <string name="msg_playlists_empty">No playlists yet.</string>
-    <string name="content_description_playlist_fab">New playlist or import</string>
     <string name="button_new_playlist">New playlist</string>
+    <string name="button_playlist_create">Create</string>
+    <string name="button_playlist_import">Import</string>
     <string name="menu_play">Play</string>
     <string name="menu_rename">Rename</string>
     <string name="menu_delete">Delete</string>
@@ -332,7 +333,6 @@
         <item quantity="other">Removed %d tracks</item>
     </plurals>
     <!-- Playlists, stage 5 -->
-    <string name="button_import_playlist">Import playlist</string>
     <string name="menu_export">Export</string>
     <string name="msg_imported"><![CDATA[Imported <b>%1$s</b> – %2$s]]></string>
     <string name="msg_imported_missing"><![CDATA[Imported <b>%1$s</b> – %2$s, %3$s]]></string>

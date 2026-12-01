@@ -284,7 +284,7 @@ private fun StarButton(track: LibraryTrack) {
         modifier = Modifier.semantics { stateDescription = state },
     ) {
         Icon(
-            painterResource(if (starred) R.drawable.ic_star_filled else R.drawable.ic_star),
+            painterResource(if (starred) R.drawable.ic_star else R.drawable.ic_star_outlined),
             contentDescription = stringResource(if (starred) R.string.content_description_unstar else R.string.content_description_star),
         )
     }
@@ -326,7 +326,7 @@ private fun TrackActions(track: LibraryTrack, onGoToArtist: (String) -> Unit, on
                 Item(stringResource(R.string.menu_add_to_playlist), R.drawable.ic_playlist_add, 0, count) { open = false; addToPlaylist(AddRequest.Track(track)) }
                 if (starring != null) {
                     val starred = starring.isStarred(track)
-                    Item(stringResource(if (starred) R.string.menu_unstar else R.string.menu_star), if (starred) R.drawable.ic_star_filled else R.drawable.ic_star, 1, count) {
+                    Item(stringResource(if (starred) R.string.menu_unstar else R.string.menu_star), if (starred) R.drawable.ic_star else R.drawable.ic_star_outlined, 1, count) {
                         open = false
                         starring.set(track, !starred)
                     }

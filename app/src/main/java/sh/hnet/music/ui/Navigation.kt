@@ -6,11 +6,11 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import sh.hnet.music.R
 
-/** Navigation bar destinations; each keeps its own back stack. */
+/** Navigation bar destinations; each keeps its own back stack. The app's icons are filled (the owner, 1 Dec 2026; decisions-m3 item 8), an unselected destination keeps the outlined one as M3's bar draws it. */
 enum class Tab(val root: Screen, @param:StringRes val label: Int, @param:DrawableRes val icon: Int, @param:DrawableRes val selectedIcon: Int) {
-    LIBRARY(Screen.Library, R.string.label_nav_library, R.drawable.ic_library_music, R.drawable.ic_library_music_filled),
-    SEARCH(Screen.Search, R.string.label_nav_search, R.drawable.ic_search, R.drawable.ic_search_filled),
-    SETTINGS(Screen.Settings, R.string.label_nav_settings, R.drawable.ic_settings, R.drawable.ic_settings_filled),
+    LIBRARY(Screen.Library, R.string.label_nav_library, R.drawable.ic_library_music_outlined, R.drawable.ic_library_music),
+    SEARCH(Screen.Search, R.string.label_nav_search, R.drawable.ic_search_outlined, R.drawable.ic_search),
+    SETTINGS(Screen.Settings, R.string.label_nav_settings, R.drawable.ic_settings_outlined, R.drawable.ic_settings),
 }
 
 @Serializable

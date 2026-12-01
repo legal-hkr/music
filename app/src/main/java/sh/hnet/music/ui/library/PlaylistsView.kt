@@ -5,7 +5,6 @@ package sh.hnet.music.ui.library
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,12 +23,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButtonMenu
-import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
@@ -38,12 +33,9 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleFloatingActionButton
-import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
-import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,12 +52,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.text.htmlEncode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -79,12 +69,16 @@ import sh.hnet.music.library.PlaylistTransfer
 import sh.hnet.music.ui.components.Cover
 import sh.hnet.music.ui.components.EmptyState
 import sh.hnet.music.ui.components.LocalBottomOverlay
+import sh.hnet.music.ui.components.LocalSnackbarLift
+import sh.hnet.music.ui.components.MainActionItem
+import sh.hnet.music.ui.components.MainActionMenu
 import sh.hnet.music.ui.components.MenuItem
 import sh.hnet.music.ui.components.NameDialog
 import sh.hnet.music.ui.components.SortChip
 import sh.hnet.music.ui.components.TooltipIconButton
 import sh.hnet.music.ui.components.durationText
 import sh.hnet.music.ui.components.formatCount
+import sh.hnet.music.ui.components.mainActionPlace
 
 fun PlaylistSort.label(): Int = when (this) {
     PlaylistSort.RECENTLY_CHANGED -> R.string.label_sort_recently_changed
@@ -156,19 +150,16 @@ fun PlaylistsView(viewModel: BrowseViewModel, state: LazyListState, snackbars: S
                 }
             }
         }
-        // Rises above a snackbar instead of hiding under it (§3.3)
-        val lift by animateDpAsState(
-            if (snackbars.currentSnackbarData != null) SNACKBAR_LIFT else 0.dp,
-            MaterialTheme.motionScheme.defaultSpatialSpec(),
-            label = "fabLift",
-        )
-        CreateMenu(
-            visible = !(state.lastScrolledForward && state.canScrollBackward),
-            busy = importSlow,
-            onNew = { creating = true },
-            onImport = { if (!importing) importPicker.launch(IMPORT_MIME_TYPES) },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = LocalBottomOverlay.current).padding(16.dp).offset { IntOffset(0, -lift.roundToPx()) },
-        )
+        // Rises above a snackbar instead of hiding under it (§3.3), over the player bar
+        CompositionLocalProvider(LocalSnackbarLift provides if (snackbars.currentSnackbarData != null) SNACKBAR_LIFT else 0.dp) {
+            CreateMenu(
+                visible = !(state.lastScrolledForward && state.canScrollBackward),
+                busy = importSlow,
+                onNew = { creating = true },
+                onImport = { if (!importing) importPicker.launch(IMPORT_MIME_TYPES) },
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = LocalBottomOverlay.current).mainActionPlace(systemBar = false),
+            )
+        }
     }
 
     importError?.let { ErrorDetailsDialog(it) { importError = null } }
@@ -260,41 +251,23 @@ fun PlaylistListRow(summary: PlaylistSummary, viewModel: BrowseViewModel, action
 /** A one-line snackbar's height with its margin. */
 private val SNACKBAR_LIFT = 72.dp
 
-/** New playlist (and, from the import stage, Import playlist) behind one FAB (§3.3). */
+/**
+ * New playlist (§3.3) as the family's main action: a pill centred at the bottom with its words, unfolding into Create and Import (the owner, 1 Dec 2026; decisions-m3 item 9), over the icon-only FAB menu in the end corner. Hidden while the list scrolls forward, as before.
+ */
 @Composable
 private fun CreateMenu(visible: Boolean, busy: Boolean, onNew: () -> Unit, onImport: () -> Unit, modifier: Modifier) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    val description = stringResource(R.string.content_description_playlist_fab)
-    FloatingActionButtonMenu(
-        expanded = expanded,
-        horizontalAlignment = Alignment.End,
+    MainActionMenu(
+        R.drawable.ic_playlist_add,
+        stringResource(R.string.button_new_playlist),
+        listOf(
+            MainActionItem(R.drawable.ic_add, R.string.button_playlist_create, onNew),
+            MainActionItem(R.drawable.ic_file_open, R.string.button_playlist_import, onImport),
+        ),
         modifier = modifier,
-        button = {
-            ToggleFloatingActionButton(
-                checked = expanded,
-                onCheckedChange = { expanded = it },
-                modifier = Modifier
-                    .semantics { contentDescription = description }
-                    .animateFloatingActionButton(visible = visible || expanded, alignment = Alignment.BottomEnd),
-            ) {
-                val icon by remember { derivedStateOf { if (checkedProgress > 0.5f) R.drawable.ic_close else R.drawable.ic_add } }
-                // The control that started the work shows it (§9.1)
-                if (busy && !expanded) LoadingIndicator(Modifier.size(24.dp))
-                else Icon(painterResource(icon), contentDescription = null, modifier = Modifier.animateIcon({ checkedProgress }))
-            }
-        },
-    ) {
-        FloatingActionButtonMenuItem(
-            onClick = { expanded = false; onNew() },
-            icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-            text = { Text(stringResource(R.string.button_new_playlist)) },
-        )
-        FloatingActionButtonMenuItem(
-            onClick = { expanded = false; onImport() },
-            icon = { Icon(painterResource(R.drawable.ic_file_open), contentDescription = null) },
-            text = { Text(stringResource(R.string.button_import_playlist)) },
-        )
-    }
+        // The control that started the work shows it (§9.1)
+        busy = busy,
+        visible = visible,
+    )
 }
 
 @Composable
@@ -416,7 +389,7 @@ fun PlaylistPicture(summary: PlaylistSummary, size: Dp) {
         when {
             // Starred: its own tile instead of the mosaic (SPEC-now-playing-v2 §6)
             summary.starred -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_star_filled), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(size * 0.57f))
+                Icon(painterResource(R.drawable.ic_star), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(size * 0.57f))
             }
             covers.size == 4 -> Column {
                 for (row in 0..1) Row {

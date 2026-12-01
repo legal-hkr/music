@@ -118,7 +118,7 @@ open class PlaylistWidgetProvider : AppWidgetProvider() {
             val square = RemoteViews(context.packageName, R.layout.widget_playlist_floating_square).apply {
                 setImageViewBitmap(R.id.widget_cover, picture)
                 setTextViewText(R.id.widget_title, name)
-                setImageViewResource(R.id.widget_play, if (summary.starred) R.drawable.ic_star_filled else R.drawable.ic_play_arrow)
+                setImageViewResource(R.id.widget_play, if (summary.starred) R.drawable.ic_star else R.drawable.ic_play_arrow)
                 setInt(R.id.widget_play, "setBackgroundResource", R.drawable.widget_button_primary_circle)
                 setContentDescription(R.id.widget_play, context.getString(R.string.content_description_widget_play_playlist, name))
                 setOnClickPendingIntent(R.id.widget_play, play)

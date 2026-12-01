@@ -175,7 +175,7 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
         }
 
         val (repeatIcon, repeatState) = when (state.repeatMode) {
-            Player.REPEAT_MODE_ALL -> R.drawable.ic_repeat_filled to R.string.desc_repeat_all
+            Player.REPEAT_MODE_ALL -> R.drawable.ic_repeat to R.string.desc_repeat_all
             Player.REPEAT_MODE_ONE -> R.drawable.ic_repeat_one to R.string.desc_repeat_one
             else -> R.drawable.ic_repeat to R.string.desc_repeat_off
         }
