@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -180,7 +182,7 @@ fun OutputScreen(onBack: () -> Unit, onOpenDevice: (String) -> Unit, topInsets: 
     }
 }
 
-/** The device playing now is highlighted as a selected row, its icon without the tonal box that would vanish in it. */
+/** The device playing now is highlighted as a selected row; its icon in the same circle as the others' (the owner, 27.11.2026: the circle shows on the highlight, the old square box didn't). */
 @Composable
 private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes, onClick: () -> Unit) {
     val isCurrent = device.key == view.current?.key
@@ -189,11 +191,9 @@ private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes,
         selected = isCurrent,
         onClick = onClick,
         shapes = shapes,
-        colors = settingsRowColors(),
-        leadingContent = {
-            if (isCurrent) Icon(painterResource(outputIcon(device.kind)), contentDescription = null, modifier = Modifier.padding(horizontal = 8.dp))
-            else RowIcon(outputIcon(device.kind))
-        },
+        // The highlight is the only sign of the device playing now: it keeps M3's selected colors (settingsRowColors' are the others' since 27 Nov 2026)
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        leadingContent = { RowIcon(outputIcon(device.kind)) },
         trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
         supportingContent = {
             Column {
@@ -210,13 +210,15 @@ private fun DeviceRow(device: Device, view: OutputsView, shapes: ListItemShapes,
  * A device's page (SPEC-output §5–§7): for a USB device its bit-perfect switch, what is being sent
  * and the formats it takes; for every device its equalizer preset; Forget for one not connected.
  *
+ * @param onOpenEqualizer Null: no Equalizer group – opened from the output page over now playing,
+ *   whose Equalizer step already shows the preset and leads there (owner's decision 27.11.2026)
  * @param messageScope outlives the page, for the snackbar with Undo
  */
 @Composable
 fun DeviceScreen(
     key: String,
     onBack: () -> Unit,
-    onOpenEqualizer: () -> Unit,
+    onOpenEqualizer: (() -> Unit)?,
     snackbars: SnackbarHostState,
     messageScope: CoroutineScope,
     topInsets: Boolean = true,
@@ -280,7 +282,7 @@ fun DeviceScreen(
                 }
             }
         }
-        SettingsGroup(stringResource(R.string.title_equalizer)) {
+        if (onOpenEqualizer != null) SettingsGroup(stringResource(R.string.title_equalizer)) {
             row { shapes ->
                 val preset = presetName(view.equalizer, view.equalizer.refFor(key))
                 val supporting = when {

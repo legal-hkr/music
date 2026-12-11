@@ -71,7 +71,10 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.text.htmlEncode
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -81,6 +84,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -89,6 +93,7 @@ import sh.hnet.music.R
 import sh.hnet.music.about.WhatsNew
 import sh.hnet.music.data.LibraryTrack
 import sh.hnet.music.library.Albums
+import sh.hnet.music.playback.PlaybackProblem
 import sh.hnet.music.ui.components.LocalBottomOverlay
 import sh.hnet.music.ui.components.TrackNavigation
 import sh.hnet.music.ui.components.formatCount
@@ -163,11 +168,11 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
     val nowPlaying = remember { SeekableTransitionState(false) }
     val nowPlayingTransition = rememberTransition(nowPlaying, label = "nowPlaying")
     var detailsOpen by rememberSaveable { mutableStateOf(false) }
-    // The equalizer over now playing, from the volume bar (SPEC-equalizer §2.2)
+    // The equalizer over now playing, from the output page's Equalizer step or a device's page
     var equalizerOpen by rememberSaveable { mutableStateOf(false) }
-    // Opened from a device's page rather than the volume bar
+    // Opened from a device's page rather than the output page
     var equalizerForDevice by rememberSaveable { mutableStateOf(false) }
-    // A settings page opened from a chip on now playing: "output" or "playback"
+    // A settings page shown over now playing: "output" or "playback" (from a chip), PLAYBACK_AT_DSD (the output page's DSD step), DEVICE_PAGE + key
     var settingsOpen by rememberSaveable { mutableStateOf<String?>(null) }
     var queueOpen by rememberSaveable { mutableStateOf(false) }
     // The output details over now playing, from the volume bar (SPEC-output-and-grid §A4, a page as the equalizer's)
@@ -270,6 +275,21 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
             while (settings.size > 1) settings.removeAt(settings.lastIndex)
             settings.add(Screen.SettingsAbout)
             settings.add(Screen.SettingsWhatsNew)
+        }
+    }
+    // Tracks the service couldn't play: it skipped them (or stopped at the last one); a newer one replaces the shown one
+    val problemTexts = PlaybackProblem.Kind.entries.associateWith { stringResource(it.message()) }
+    val noDecoderUnknown = stringResource(R.string.error_play_no_decoder_unknown)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(playerModel, lifecycle) {
+        // Only while the app is on screen: one collected in the background would show when the app came back
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            playerModel.player.problems.collectLatest { problem ->
+                val title = problem.title.orEmpty().htmlEncode()
+                val template = if (problem.kind == PlaybackProblem.Kind.NO_DECODER && problem.format == null) noDecoderUnknown else problemTexts.getValue(problem.kind)
+                val text = AnnotatedString.fromHtml(if (problem.kind == PlaybackProblem.Kind.NO_DECODER) template.format(title, problem.format) else template.format(title)).text
+                snackbars.showSnackbar(text, duration = SnackbarDuration.Short)
+            }
         }
     }
     LibraryMessages(library) { message ->
@@ -572,7 +592,6 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                 onGoToAlbum = goToAlbum,
                 onDetails = { detailsOpen = true },
                 onQueue = { queueOpen = true },
-                onEqualizer = { equalizerForDevice = false; equalizerOpen = true },
                 onOutputSettings = { settingsOpen = "output" },
                 onOutput = { outputOpen = true },
                 onPlaybackSettings = { settingsOpen = "playback" },
@@ -592,7 +611,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
             ) {
                 TrackDetailsScreen(playerModel, onBack = { detailsOpen = false })
             }
-            // Under the equalizer's and the settings' pages: a device's page and its equalizer open over it
+            // Under the equalizer's and the settings' pages: Playback, the equalizer and a USB device's page open over it
             AnimatedVisibility(
                 visible = outputOpen,
                 enter = slideInHorizontally(spatial) { shift } + fadeIn(effects),
@@ -606,6 +625,10 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                                 gain = currentGain,
                                 onBack = { outputOpen = false },
                                 onOpenDevice = { key -> deviceFromPlayer = true; settingsOpen = DEVICE_PAGE + key },
+                                // Both open over this page, so Back returns to it
+                                onOpenPlayback = { settingsOpen = "playback" },
+                                onOpenDsd = { settingsOpen = PLAYBACK_AT_DSD },
+                                onOpenEqualizer = { equalizerForDevice = false; equalizerOpen = true },
                             )
                         }
                     }
@@ -641,13 +664,13 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             else if (shown != null && shown.startsWith(DEVICE_PAGE)) DeviceScreen(
                                 shown.removePrefix(DEVICE_PAGE),
                                 onBack = { leaveSettings() },
-                                // The equalizer's page lies under this one
-                                onOpenEqualizer = { settingsOpen = null; equalizerForDevice = true; equalizerOpen = true },
+                                // The equalizer's page lies under this one; from the output page, whose Equalizer step leads there, none
+                                onOpenEqualizer = if (deviceFromPlayer) null else ({ settingsOpen = null; equalizerForDevice = true; equalizerOpen = true }),
                                 snackbars = snackbars,
                                 messageScope = scope,
                                 topInsets = false,
                             )
-                            else PlaybackSettingsScreen(onBack = { settingsOpen = null }, topInsets = false)
+                            else PlaybackSettingsScreen(onBack = { settingsOpen = null }, topInsets = false, atDsd = shown == PLAYBACK_AT_DSD)
                         }
                     }
                 }
@@ -678,3 +701,17 @@ private const val OPEN_WAIT_MS = 5_000L
 
 /** Before a device's key in the name of a settings page shown over now playing. */
 private const val DEVICE_PAGE = "device:"
+
+/** Settings › Playback over now playing, opened at its DSD group (the output page's DSD step). */
+private const val PLAYBACK_AT_DSD = "playback:dsd"
+
+/** The snackbar's sentence for each kind of failed track (the title in bold; NO_DECODER also names the format). */
+private fun PlaybackProblem.Kind.message(): Int = when (this) {
+    PlaybackProblem.Kind.NO_DECODER -> R.string.error_play_no_decoder
+    PlaybackProblem.Kind.MISSING -> R.string.error_play_missing
+    PlaybackProblem.Kind.NO_ACCESS -> R.string.error_play_no_access
+    PlaybackProblem.Kind.DAMAGED -> R.string.error_play_damaged
+    PlaybackProblem.Kind.OUTPUT -> R.string.error_play_output
+    PlaybackProblem.Kind.FAILED -> R.string.error_play_failed
+    PlaybackProblem.Kind.NOTHING_PLAYS -> R.string.error_play_nothing
+}

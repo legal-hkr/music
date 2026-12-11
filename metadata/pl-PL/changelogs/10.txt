@@ -1,0 +1,7 @@
+v0.3.6
+
+Zmiany:
+- „Nowa playlista” to teraz przycisk z podpisem na środku u dołu, który rozwija się do „Utwórz” i „Importuj”
+- Przerwany import playlisty nie zostawia już pustej playlisty
+- Ikony są wypełnione, jak w nowszych aplikacjach Androida; ikony niewybranych lub nieustawionych elementów pozostają obrysowane
+- Zaktualizowane narzędzia do budowania

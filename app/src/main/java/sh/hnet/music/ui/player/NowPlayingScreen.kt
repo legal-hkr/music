@@ -108,7 +108,6 @@ fun NowPlayingScreen(
     onGoToAlbum: (LibraryTrack) -> Unit,
     onDetails: () -> Unit,
     onQueue: () -> Unit,
-    onEqualizer: () -> Unit,
     onOutputSettings: () -> Unit,
     onOutput: () -> Unit,
     onPlaybackSettings: () -> Unit,
@@ -136,7 +135,7 @@ fun NowPlayingScreen(
         }
         Spacer(Modifier.height(20.dp))
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 16.dp)) {
-            Controls(track, details, gain, state, player, volumeBar, onGoToArtist, onGoToAlbum, onDetails, onQueue, onEqualizer, onOutputSettings, onOutput, onPlaybackSettings)
+            Controls(track, details, gain, state, player, volumeBar, onGoToArtist, onGoToAlbum, onDetails, onQueue, onOutputSettings, onOutput, onPlaybackSettings)
         }
     }
     }
@@ -154,7 +153,6 @@ private fun ColumnScope.Controls(
     onGoToAlbum: (LibraryTrack) -> Unit,
     onDetails: () -> Unit,
     onQueue: () -> Unit,
-    onEqualizer: () -> Unit,
     onOutputSettings: () -> Unit,
     onOutput: () -> Unit,
     onPlaybackSettings: () -> Unit,
@@ -209,7 +207,7 @@ private fun ColumnScope.Controls(
     Spacer(Modifier.height(16.dp))
     // The output music plays on, or would play on before anything has (SPEC-output-and-grid §A2)
     val outputs by (LocalContext.current.applicationContext as MusicApplication).outputs.system.collectAsStateWithLifecycle()
-    BottomRow(volumeBar, outputs.current, onOutput = onOutput, onQueue = onQueue, onEqualizer = onEqualizer)
+    BottomRow(volumeBar, outputs.current, onOutput = onOutput, onQueue = onQueue)
 }
 
 /** Slider with elapsed and total time; the label follows a drag, the seek happens on release. */
@@ -286,7 +284,7 @@ private fun StarButton(track: LibraryTrack) {
         modifier = Modifier.semantics { stateDescription = state },
     ) {
         Icon(
-            painterResource(if (starred) R.drawable.ic_star_filled else R.drawable.ic_star),
+            painterResource(if (starred) R.drawable.ic_star else R.drawable.ic_star_outlined),
             contentDescription = stringResource(if (starred) R.string.content_description_unstar else R.string.content_description_star),
         )
     }
@@ -328,7 +326,7 @@ private fun TrackActions(track: LibraryTrack, onGoToArtist: (String) -> Unit, on
                 Item(stringResource(R.string.menu_add_to_playlist), R.drawable.ic_playlist_add, 0, count) { open = false; addToPlaylist(AddRequest.Track(track)) }
                 if (starring != null) {
                     val starred = starring.isStarred(track)
-                    Item(stringResource(if (starred) R.string.menu_unstar else R.string.menu_star), if (starred) R.drawable.ic_star_filled else R.drawable.ic_star, 1, count) {
+                    Item(stringResource(if (starred) R.string.menu_unstar else R.string.menu_star), if (starred) R.drawable.ic_star else R.drawable.ic_star_outlined, 1, count) {
                         open = false
                         starring.set(track, !starred)
                     }

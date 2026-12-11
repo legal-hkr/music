@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -68,10 +67,10 @@ import sh.hnet.music.ui.settings.streamText
  * playing, as the equalizer's (owner's decision 23.11.2026, over the SPEC's sheet), with the device
  * playing now under the title. Follows a new
  * track and a new device while open (paused, the last stream, without a line saying so – owner's
- * decision); colour marks what changes the sound (§A5.2).
+ * decision); color marks what changes the sound (§A5.2).
  *
  * @param details Null with an empty queue: only the device and the switcher show
- * @param onOpenDevice The device's page in Settings › Output, by its key
+ * @param onOpenDevice A USB device's page in Settings › Output, by its key (without its Equalizer group)
  */
 @Composable
 fun OutputPathScreen(
@@ -79,6 +78,12 @@ fun OutputPathScreen(
     gain: AppliedGain?,
     onBack: () -> Unit,
     onOpenDevice: (String) -> Unit,
+    /** Settings › Playback, where ReplayGain is set. */
+    onOpenPlayback: () -> Unit,
+    /** Settings › Playback scrolled to its DSD group. */
+    onOpenDsd: () -> Unit,
+    /** The equalizer of the device playing now. */
+    onOpenEqualizer: () -> Unit,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as MusicApplication
@@ -109,7 +114,8 @@ fun OutputPathScreen(
                     SoundPath.Input(
                         dsdRate = it.sampleRate.takeIf { _ -> it.codec == AudioCodec.DSD },
                         sampleRate = it.sampleRate,
-                        bits = it.bitsPerSample.takeIf { _ -> it.codec != AudioCodec.DSD },
+                        // Music's ALAC decoder hands 20-bit samples on as 24-bit ones (the low bits zero), carried exactly
+                        bits = it.bitsPerSample.takeIf { _ -> it.codec != AudioCodec.DSD }?.let { b -> if (it.codec == AudioCodec.ALAC && b == 20) 24 else b },
                         channels = it.channels,
                         usbSwitchOn = usbSwitchOn,
                         stream = stream,
@@ -136,11 +142,11 @@ fun OutputPathScreen(
                     SettingsGroup {
                         path.dsd?.let { dsd ->
                             row { shapes ->
-                                Stage(shapes, R.drawable.ic_album, stringResource(R.string.label_stage_dsd), dsdText(dsd), path.dsdChanges)
+                                Stage(shapes, R.drawable.ic_album, stringResource(R.string.label_stage_dsd), dsdText(dsd), path.dsdChanges, onOpenDsd)
                             }
                         }
                         row { shapes ->
-                            Stage(shapes, R.drawable.ic_graphic_eq, stringResource(R.string.title_replaygain), gainText(path.gain), path.gainChanges)
+                            Stage(shapes, R.drawable.ic_graphic_eq, stringResource(R.string.title_replaygain), gainText(path.gain), path.gainChanges, onOpenPlayback)
                         }
                         row { shapes ->
                             val text = when (path.equalizer) {
@@ -149,7 +155,7 @@ fun OutputPathScreen(
                                 // The preset of the device playing now, "(modified)" as the Settings row has it
                                 SoundPath.Equalizer.ON -> equalizerSummary(equalizer)
                             }
-                            Stage(shapes, R.drawable.ic_equalizer, stringResource(R.string.title_equalizer), text, path.equalizerChanges)
+                            Stage(shapes, R.drawable.ic_equalizer, stringResource(R.string.title_equalizer), text, path.equalizerChanges, onOpenEqualizer)
                         }
                         row { shapes ->
                             val text = stringResource(if (path.volume == SoundPath.Volume.DEVICE) R.string.label_volume_device else R.string.label_volume_system)
@@ -161,12 +167,16 @@ fun OutputPathScreen(
             if (output != null) {
                 Step(outputIcon(output.kind), stringResource(R.string.title_step_to_device), NodeLook.END, last = true) {
                     SettingsGroup {
+                        // Only a USB device's page has more to show here – the bit-perfect switch and formats (owner's decision 27.11.2026)
+                        val usb = output.kind == OutputKind.USB
                         row { shapes ->
                             SegmentedListItem(
-                                onClick = { onOpenDevice(output.key) },
+                                onClick = { if (usb) onOpenDevice(output.key) },
                                 shapes = shapes,
                                 colors = settingsRowColors(),
-                                trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
+                                trailingContent = if (usb) {
+                                    { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) }
+                                } else null,
                                 supportingContent = path?.let { { Text(routeText(output, it.route)) } },
                             ) {
                                 Text(outputName(output))
@@ -197,7 +207,7 @@ fun OutputPathScreen(
     }
 }
 
-/** The node's colours: the file and the device always, In Music by whether anything changes the sound. */
+/** The node's colors: the file and the device always, In Music by whether anything changes the sound. */
 private enum class NodeLook { END, CHANGES, NEUTRAL }
 
 /**
@@ -248,16 +258,20 @@ private fun Node(@DrawableRes icon: Int, look: NodeLook) {
     }
 }
 
-/** A stage of In Music: its icon box coloured when it changes the sound (§A5.2), its name and state. */
+/**
+ * A stage of In Music: its icon colored when it changes the sound (§A5.2), its name and state. With
+ * [onClick] it leads to the stage's settings, with a chevron as the device's row (owner's decision 27.11.2026).
+ */
 @Composable
-private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, state: String, changes: Boolean) {
+private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, state: String, changes: Boolean, onClick: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = if (changes) colors.tertiaryContainer to colors.onTertiaryContainer else colors.surfaceContainerHighest to colors.onSurfaceVariant
     SegmentedListItem(
-        onClick = {},
+        onClick = onClick ?: {},
         shapes = shapes,
         colors = settingsRowColors(),
         leadingContent = { IconBox(icon, container, content) },
+        trailingContent = onClick?.let { { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) } },
         supportingContent = { Text(state) },
     ) {
         Text(name)
@@ -266,7 +280,8 @@ private fun Stage(shapes: ListItemShapes, @DrawableRes icon: Int, name: String, 
 
 @Composable
 private fun IconBox(@DrawableRes icon: Int, container: Color, content: Color) {
-    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(container), contentAlignment = Alignment.Center) {
+    // A circle as the rows' RowIcon (the owner, 27 Nov 2026); its colors say whether the stage changes the sound
+    Box(Modifier.size(40.dp).clip(CircleShape).background(container), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), contentDescription = null, tint = content)
     }
 }

@@ -228,9 +228,8 @@ class PlaylistRepository(
 
     /** A new playlist with [entries] in their order (an import, §9). */
     suspend fun createWithEntries(name: String, entries: List<PlaylistEntry>): Long {
-        val id = create(name)
-        dao.append(id, entries.mapIndexed { i, entry -> entry.copy(playlistId = id, position = i) }, System.currentTimeMillis())
-        return id
+        val now = System.currentTimeMillis()
+        return dao.insertWithEntries(Playlist(name = name.trim(), createdAt = now, changedAt = now), entries.mapIndexed { i, entry -> entry.copy(position = i) })
     }
 
     suspend fun rename(id: Long, name: String) = dao.rename(id, name.trim(), System.currentTimeMillis())
