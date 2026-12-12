@@ -12,6 +12,7 @@ import sh.hnet.music.playback.SoundPath.Gain
 import sh.hnet.music.playback.SoundPath.Route
 import sh.hnet.music.playback.SoundPath.Volume
 import sh.hnet.music.playback.SoundPath.Why
+import sh.hnet.music.tags.AudioCodec
 
 class SoundPathTest {
     private val pcm = SoundPath.Input(
@@ -139,5 +140,17 @@ class SoundPathTest {
         assertEquals(Refusal.DEPTH, BitPerfect.refusal(32, 2))
         assertEquals(Refusal.DEPTH, BitPerfect.refusal(0, 2))
         assertEquals(Refusal.FORMAT, BitPerfect.refusal(24, 2))
+    }
+
+    @Test
+    fun `files of Music's own decoders count at the width they go out in`() {
+        assertEquals(24, SoundPath.decodedBits(AudioCodec.ALAC, 20))
+        assertEquals(16, SoundPath.decodedBits(AudioCodec.ALAC, 16))
+        for ((bits, out) in listOf(8 to 16, 12 to 16, 16 to 16, 20 to 24, 24 to 24, 32 to 32)) {
+            assertEquals(out, SoundPath.decodedBits(AudioCodec.FLAC, bits))
+        }
+        // A 20-bit FLAC goes out bit-perfect as 24 bits
+        val flac20 = pcm.copy(bits = SoundPath.decodedBits(AudioCodec.FLAC, 20), usbSwitchOn = true, stream = Stream(true, 24, 96_000))
+        assertEquals(Route.BitPerfect(24, 96_000), SoundPath.of(flac20).route)
     }
 }

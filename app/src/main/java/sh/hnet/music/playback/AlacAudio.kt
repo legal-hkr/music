@@ -14,8 +14,6 @@ import androidx.media3.decoder.DecoderInputBuffer
 import androidx.media3.decoder.SimpleDecoder
 import androidx.media3.decoder.SimpleDecoderOutputBuffer
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
-import androidx.media3.exoplayer.audio.DecoderAudioRenderer
-import androidx.media3.exoplayer.source.MediaSource
 
 /**
  * ALAC through Music's own decoder ([AlacDecoder]) as a Media3 renderer, into the same ReplayGainSink as the phone's
@@ -25,8 +23,8 @@ import androidx.media3.exoplayer.source.MediaSource
 internal class AlacRenderer(
     handler: Handler?,
     listener: AudioRendererEventListener?,
-    private val gainSink: ReplayGainSink,
-) : DecoderAudioRenderer<AlacMediaDecoder>(handler, listener, gainSink) {
+    gainSink: ReplayGainSink,
+) : OwnDecoderRenderer<AlacMediaDecoder>(handler, listener, gainSink) {
     override fun getName() = "AlacRenderer"
 
     override fun supportsFormatInternal(format: Format): Int {
@@ -41,17 +39,6 @@ internal class AlacRenderer(
     }
 
     override fun getOutputFormat(decoder: AlacMediaDecoder): Format = decoder.config.pcmFormat()
-
-    override fun onStreamChanged(formats: Array<out Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaSource.MediaPeriodId) {
-        // Before super: the first stream's output starts inside it (as ReplayGainRenderer)
-        gainSink.noteStream(this, offsetUs, trackGain(timeline, mediaPeriodId))
-        super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)
-    }
-
-    override fun onDisabled() {
-        gainSink.forgetStreams(this)
-        super.onDisabled()
-    }
 }
 
 private fun Format.alacConfig(): AlacConfig? = initializationData.firstOrNull()?.let {

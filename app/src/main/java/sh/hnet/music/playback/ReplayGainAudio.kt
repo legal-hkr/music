@@ -7,12 +7,19 @@ import android.os.Handler
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.decoder.Decoder
+import androidx.media3.decoder.DecoderException
+import androidx.media3.decoder.DecoderInputBuffer
+import androidx.media3.decoder.SimpleDecoderOutputBuffer
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.RendererCapabilities
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DecoderAudioRenderer
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
@@ -41,10 +48,11 @@ class ReplayGainRenderersFactory(context: Context, private val sink: ReplayGainS
         eventListener: AudioRendererEventListener,
         out: ArrayList<Renderer>,
     ) {
-        // First: ALAC goes to Music's own decoder even on phones with one of their own (owner's decision 27.11.2026,
-        // GH #8 – one decoder tested bit for bit everywhere); the track selector takes the renderer with the best support,
-        // and of equals (the phone's ALAC decoder handles it too) the first
+        // First: ALAC and FLAC go to Music's own decoders even on phones with their own (owner's decisions 27.11.2026,
+        // GH #8, and 12.12.2026, GH #2 – one decoder tested bit for bit everywhere); the track selector takes the
+        // renderer with the best support, and of equals (the phone's decoder handles it too) the first
         out.add(AlacRenderer(eventHandler, eventListener, sink))
+        out.add(FlacRenderer(eventHandler, eventListener, sink))
         out.add(ReplayGainRenderer(context, codecAdapterFactory, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, sink))
     }
 
@@ -73,6 +81,33 @@ private class ReplayGainRenderer(
     listener: AudioRendererEventListener,
     private val gainSink: ReplayGainSink,
 ) : MediaCodecAudioRenderer(context, codecAdapterFactory, selector, fallback, handler, listener, gainSink) {
+    // FLAC is never the phone's: a file Music's decoder refuses (no or a damaged STREAMINFO) would go back to Samsung's
+    // decoder and its noise (GH #2); with no renderer taking it the player skips it and says so (PlaybackProblems)
+    override fun supportsFormat(mediaCodecSelector: MediaCodecSelector, format: Format): Int =
+        if (format.sampleMimeType == MimeTypes.AUDIO_FLAC) RendererCapabilities.create(C.FORMAT_UNSUPPORTED_TYPE)
+        else super.supportsFormat(mediaCodecSelector, format)
+
+    override fun onStreamChanged(formats: Array<out Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaSource.MediaPeriodId) {
+        // Before super: the first stream's output starts inside it
+        gainSink.noteStream(this, offsetUs, trackGain(timeline, mediaPeriodId))
+        super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)
+    }
+
+    override fun onDisabled() {
+        gainSink.forgetStreams(this)
+        super.onDisabled()
+    }
+}
+
+/**
+ * A renderer over one of Music's own decoders (ALAC, FLAC), telling the sink which track each stream is, as
+ * ReplayGainRenderer does for the phone's decoders.
+ */
+internal abstract class OwnDecoderRenderer<T : Decoder<DecoderInputBuffer, out SimpleDecoderOutputBuffer, out DecoderException>>(
+    handler: Handler?,
+    listener: AudioRendererEventListener?,
+    private val gainSink: ReplayGainSink,
+) : DecoderAudioRenderer<T>(handler, listener, gainSink) {
     override fun onStreamChanged(formats: Array<out Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaSource.MediaPeriodId) {
         // Before super: the first stream's output starts inside it
         gainSink.noteStream(this, offsetUs, trackGain(timeline, mediaPeriodId))
@@ -135,7 +170,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     /**
      * Which track each stream is, by its offset: noted by a renderer as its decoder starts reading the stream, taken
      * when the stream's first sample reaches the output (the decoder reads ahead, so the two moments differ by
-     * everything still buffered). Both audio renderers (the phone's decoders, Music's ALAC) share this sink.
+     * everything still buffered). Every audio renderer (the phone's decoders, Music's ALAC and FLAC) shares this sink.
      * Playback thread only.
      */
     private val streams = HashMap<Long, Pair<Any, TrackGain?>>()
@@ -150,7 +185,7 @@ class ReplayGainSink(sink: AudioSink, private val bitPerfect: BitPerfectControll
     }
 
     /**
-     * Both renderers say here when output moves to their next stream. Media3 1.11 never passes TIME_UNSET (no stream);
+     * Every renderer says here when output moves to its next stream. Media3 1.11 never passes TIME_UNSET (no stream);
      * should it, the gain stays: every stream's start sets its own.
      */
     override fun setOutputStreamOffsetUs(outputStreamOffsetUs: Long) {

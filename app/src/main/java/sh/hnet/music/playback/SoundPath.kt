@@ -1,5 +1,7 @@
 package sh.hnet.music.playback
 
+import sh.hnet.music.tags.AudioCodec
+
 /**
  * The path of the sound from the file to the device, as the output details show it
  * (SPEC-output-and-grid §A5, with the owner's decisions of 22.11.2026). Pure Kotlin, JVM-tested:
@@ -146,6 +148,18 @@ object SoundPath {
             why = why,
             equalizerChanges = equalizer == Equalizer.ON && input.equalizerChanges,
         )
+    }
+
+    /**
+     * The depth a file reaches the output at, for [Input.bits]: Music's own decoders hand narrower samples on at the
+     * width they go out in, the low bits zero, so they are carried exactly – ALAC 20 bits as 24, FLAC up to 16 bits as
+     * 16 and up to 24 as 24. The phone's decoders and DSD keep the file's depth.
+     */
+    fun decodedBits(codec: AudioCodec, bits: Int): Int = when {
+        codec == AudioCodec.ALAC && bits == 20 -> 24
+        codec == AudioCodec.FLAC && bits <= 16 -> 16
+        codec == AudioCodec.FLAC && bits <= 24 -> 24
+        else -> bits
     }
 
     /** The source depths Music carries bit for bit (as BitPerfect's). */
