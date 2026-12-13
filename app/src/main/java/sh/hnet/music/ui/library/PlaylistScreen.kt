@@ -2,6 +2,7 @@
 
 package sh.hnet.music.ui.library
 
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -52,6 +53,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.text.htmlEncode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import sh.hnet.music.R
 import sh.hnet.music.data.Playlist
@@ -140,8 +143,11 @@ fun PlaylistScreen(
     }
     val shown = page?.takeIf { it !== LOADING }
 
-    // Local order while dragging; the database leads otherwise
+    // Local order while dragging, and after a drop until the database shows it (at most a moment): rebuilt at once
+    // from the page before the write, the rows flicked back to the old order and then jumped (as the queue's did)
     val rows = remember { mutableStateListOf<PlaylistRow>() }
+    var pendingOrder by remember { mutableStateOf<List<Long>?>(null) }
+    var pendingSince by remember { mutableLongStateOf(0L) }
     val reorder = rememberReorderState(
         listState = list,
         // Starred keeps the order of starring (newest first): nothing moves there (SPEC-now-playing-v2 §6)
@@ -152,10 +158,22 @@ fun PlaylistScreen(
             val b = rows.indexOfFirst { it.entry.id == to }
             if (a >= 0 && b >= 0) rows.add(b, rows.removeAt(a))
         },
-        onDrop = { viewModel.reorderPlaylist(id, rows.map { it.entry.id }) },
+        onDrop = {
+            val order = rows.map { it.entry.id }
+            pendingOrder = order
+            pendingSince = SystemClock.uptimeMillis()
+            viewModel.reorderPlaylist(id, order)
+        },
     )
     LaunchedEffect(shown, reorder.draggedKey) {
         if (reorder.draggedKey == null && shown != null) {
+            val waiting = pendingOrder
+            if (waiting != null) {
+                // The page with the new order restarts this effect sooner; past the wait the database leads
+                val left = PENDING_ORDER_MS - (SystemClock.uptimeMillis() - pendingSince)
+                if (shown.rows.map { it.entry.id } != waiting && left > 0) delay(left)
+                pendingOrder = null
+            }
             rows.clear()
             rows.addAll(shown.rows)
         }
@@ -519,3 +537,6 @@ private fun MissingRow(row: PlaylistRow, modifier: Modifier, number: Int?, onRem
 /** "artists – album", always both: a playlist mixes albums (§5.3). */
 private fun playlistLine(artists: List<String>, album: String?): String? =
     listOfNotNull(artists.joinToString(", ").ifEmpty { null }, album?.ifBlank { null }).joinToString(" – ").ifEmpty { null }
+
+/** How long dropped rows wait for the database to show the new order before the page leads again. */
+private const val PENDING_ORDER_MS = 1_000L

@@ -2,6 +2,7 @@
 
 package sh.hnet.music.ui.settings
 
+import android.os.SystemClock
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import sh.hnet.music.MusicApplication
 import sh.hnet.music.R
@@ -91,9 +94,11 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
     // the frames the store takes (order and hidden views may even come in different frames)
     val rows = remember { mutableStateListOf<Any>().apply { addAll(layoutOf(viewModel.viewOrder.value, viewModel.hiddenViews.value)) } }
     var pending by remember { mutableStateOf<List<Any>?>(null) }
+    var pendingSince by remember { mutableLongStateOf(0L) }
     fun save(layout: List<Any>) {
         val border = layout.indexOf(HIDDEN)
         pending = layout
+        pendingSince = SystemClock.uptimeMillis()
         viewModel.setViewLayout(layout.filterIsInstance<LibraryView>(), layout.drop(border + 1).filterIsInstance<LibraryView>().toSet())
     }
     val reorder = rememberReorderState(
@@ -112,7 +117,11 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
     LaunchedEffect(order, hidden, reorder.draggedKey) {
         if (reorder.draggedKey != null) return@LaunchedEffect
         val saved = layoutOf(order, hidden)
-        if (pending != null && saved != pending) return@LaunchedEffect
+        if (pending != null && saved != pending) {
+            // The saved layout restarts this effect sooner; past the wait the store leads whatever it says
+            val left = PENDING_LAYOUT_MS - (SystemClock.uptimeMillis() - pendingSince)
+            if (left > 0) delay(left)
+        }
         pending = null
         if (rows.toList() != saved) {
             rows.clear()
@@ -270,6 +279,9 @@ private const val HIDDEN = "\u0002hidden"
 private const val HINT = "\u0002hidden-hint"
 private const val ORDER_HEADER = "\u0002order-header"
 private const val CANVAS_END = "\u0002canvas-end"
+
+/** How long a dropped layout waits for the store to show it before the store leads again. */
+private const val PENDING_LAYOUT_MS = 1_000L
 
 /** The canvas's margin around its rows: the headers' text then lines up with the rows'. */
 private val CANVAS_INSET = 8.dp
