@@ -272,7 +272,7 @@ fun PlaylistScreen(
                     }
                     Box(
                         Modifier
-                            .then(if (reorder.draggedKey == key) Modifier else Modifier.animateItem())
+                            .then(if (reorder.isLifted(key)) Modifier else Modifier.animateItem())
                             .reorderableItem(reorder, key),
                     ) {
                         // Swipe removes outside Change order; there the row moves instead

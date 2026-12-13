@@ -312,13 +312,11 @@
     </plurals>
     <string name="content_description_add_album_to_playlist">Add album to playlist</string>
     <string name="content_description_add_artist_to_playlist">Add artist’s tracks to playlist</string>
-    <string name="button_save_as_playlist">Save as playlist</string>
     <string name="title_save_as_playlist">Save as playlist</string>
-    <plurals name="msg_save_queue_what">
-        <item quantity="one">The track playing now and the one after it.</item>
-        <item quantity="other">The track playing now and the %d after it.</item>
+    <plurals name="msg_save_queue_all">
+        <item quantity="one">The whole queue: %s track.</item>
+        <item quantity="other">The whole queue: %s tracks.</item>
     </plurals>
-    <string name="msg_save_queue_current">The track playing now.</string>
     <string name="label_save_to">Save to</string>
     <string name="msg_replace_playlist"><![CDATA[All entries of <b>%1$s</b> (%2$s) will be replaced by these tracks (%3$s).]]></string>
     <string name="button_save">Save</string>

@@ -261,10 +261,31 @@ class PlayerConnection(private val context: Context) {
         c.play()
     }
 
-    /** Removes the item at [index]; true when there was one. */
+    /**
+     * Removes the item at [index]; true when there was one. The current one too (owner, GH #10): that is moving
+     * on, as Next – to the following track in play order, after the last to the first while a repeat is on
+     * (Repeat one goes on repeating the new one; Media3 alone would end there), playing or paused as before;
+     * without a repeat the last one stops on the track before it, paused at its start – Media3 alone would end
+     * on the queue's first track with Next still on. Undo puts it back above the new current track, as played.
+     */
     fun remove(index: Int): Boolean {
         val c = controller ?: return false
         if (index !in 0 until c.mediaItemCount) return false
+        if (index == c.currentMediaItemIndex && c.mediaItemCount > 1) {
+            val timeline = c.currentTimeline
+            val shuffle = c.shuffleModeEnabled
+            val next = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, shuffle).takeIf { it != C.INDEX_UNSET }
+                ?: timeline.getFirstWindowIndex(shuffle).takeIf { c.repeatMode != Player.REPEAT_MODE_OFF && it != index }
+            if (next != null) {
+                c.seekToDefaultPosition(next)
+            } else {
+                // The last one without a repeat: nothing comes after it
+                timeline.getPreviousWindowIndex(index, Player.REPEAT_MODE_OFF, shuffle).takeIf { it != C.INDEX_UNSET }?.let {
+                    c.pause()
+                    c.seekToDefaultPosition(it)
+                }
+            }
+        }
         c.removeMediaItem(index)
         return true
     }

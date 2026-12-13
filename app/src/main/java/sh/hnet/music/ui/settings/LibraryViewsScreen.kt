@@ -197,12 +197,12 @@ fun LibraryViewsScreen(viewModel: BrowseViewModel, onBack: () -> Unit) {
             // The gap goes outside the lifted layer, so the shadow falls only under the row
             Box(
                 Modifier
-                    .then(if (reorder.draggedKey == view) Modifier else Modifier.animateItem())
+                    .then(if (reorder.isLifted(view)) Modifier else Modifier.animateItem())
                     .padding(start = CANVAS_INSET, end = CANVAS_INSET, bottom = if (position < group.lastIndex) SETTINGS_ROW_GAP else 0.dp)
                     .reorderableItem(reorder, view, liftedShape = LIFTED_SHAPE, liftedElevation = 1.dp),
             ) {
                 ViewRow(
-                    view, position, group.size, dragged = reorder.draggedKey == view, hidden = isHidden, actions = actions,
+                    view, position, group.size, dragged = reorder.isLifted(view), hidden = isHidden, actions = actions,
                     handleModifier = Modifier.dragHandle(reorder, view),
                 )
             }

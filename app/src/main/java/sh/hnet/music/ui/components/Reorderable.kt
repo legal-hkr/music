@@ -1,16 +1,20 @@
 package sh.hnet.music.ui.components
 
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -44,6 +48,30 @@ class ReorderState internal constructor(
     var draggedKey by mutableStateOf<Any?>(null)
         private set
 
+    /** The row just dropped, gliding from where the finger left it to its place in the list. */
+    var settlingKey by mutableStateOf<Any?>(null)
+        private set
+
+    /** Its offset from its place while gliding to 0 (rememberReorderState runs the glide). */
+    private var glide by mutableFloatStateOf(0f)
+
+    /**
+     * The glide has started. Until then the dropped row stays where the finger left it: the layer reads these
+     * states as soon as they change, a frame before the effect that starts the glide runs – starting from a
+     * stale offset there drew the row at its place for a frame and back under the finger the next.
+     */
+    private var gliding by mutableStateOf(false)
+
+    /** The row whose shadow shows – the dragged or settling one, or the one whose shadow is fading after it. */
+    internal var liftKey by mutableStateOf<Any?>(null)
+
+    /** How far its shadow is up, 0–1: rising when a row is picked up, fading after it has settled. */
+    internal var lift by mutableFloatStateOf(0f)
+
+    /** Raised on every drop, so the glide starts again for each. */
+    internal var drops by mutableIntStateOf(0)
+        private set
+
     /** Where the dragged row's top should be, in the list's viewport coordinates. */
     private var desiredTop by mutableFloatStateOf(0f)
 
@@ -54,17 +82,27 @@ class ReorderState internal constructor(
 
     private fun info(key: Any?): LazyListItemInfo? = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }
 
-    /** How far the dragged row is drawn from where the list placed it. */
-    fun offsetOf(key: Any): Float {
-        if (key != draggedKey) return 0f
-        val placed = info(key) ?: return 0f
-        return desiredTop - placed.offset
+    /** How far the dragged (or just dropped) row is drawn from where the list placed it. */
+    fun offsetOf(key: Any): Float = when {
+        key == settlingKey && gliding -> glide
+        key == draggedKey || key == settlingKey -> info(key)?.let { desiredTop - it.offset } ?: 0f
+        else -> 0f
     }
+
+    /** Lifted: being dragged or still gliding to its place. */
+    fun isLifted(key: Any): Boolean = key == draggedKey || key == settlingKey
 
     internal fun start(key: Any) {
         val placed = info(key) ?: return
+        // Picked up again while still gliding: from where it is drawn now
+        val drawnAt = placed.offset + offsetOf(key)
+        if (settlingKey == key) {
+            settlingKey = null
+            gliding = false
+        }
         draggedKey = key
-        desiredTop = placed.offset.toFloat()
+        liftKey = key
+        desiredTop = drawnAt
         onStart(key)
     }
 
@@ -83,13 +121,35 @@ class ReorderState internal constructor(
                 // Only once past the neighbor's middle, so rows don't flip back and forth
                 (if (other.index > dragged.index) middle > other.offset + other.size / 2f else middle < other.offset + other.size / 2f)
         } ?: return
+        // The list keeps its place by the first visible row's key: when that row is the dragged one or the one it
+        // swaps with, the list would follow it – jumping when the row goes far, and pushing a row dragged up past
+        // the top out of the list, which ends the drag. Kept by position instead for this change.
+        val first = listState.firstVisibleItemIndex
+        if (dragged.index == first || target.index == first) listState.requestScrollToItem(first, listState.firstVisibleItemScrollOffset)
         onMove(key, target.key)
     }
 
     internal fun end() {
         val key = draggedKey ?: return
+        // Held where the finger left it (offsetOf) until the glide starts from the list's layout of that moment
+        gliding = false
+        settlingKey = key
+        drops++
         draggedKey = null
         onDrop(key)
+    }
+
+    /** Glides the dropped row from where the finger left it – measured now, after the last swap – to its place. */
+    internal suspend fun runSettle(spec: AnimationSpec<Float>) {
+        val key = settlingKey ?: return
+        val from = info(key)?.let { desiredTop - it.offset } ?: 0f
+        glide = from
+        gliding = true
+        animate(from, 0f, animationSpec = spec) { value, _ -> glide = value }
+        if (settlingKey == key) {
+            settlingKey = null
+            gliding = false
+        }
     }
 
     /** Pixels per frame to scroll when the dragged row touches an edge; 0 otherwise. */
@@ -118,6 +178,17 @@ fun rememberReorderState(
 ): ReorderState {
     val edgePx = with(LocalDensity.current) { 64.dp.toPx() }
     val state = remember(listState) { ReorderState(listState, edgePx) }
+    val settleSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    // A dropped row glides to its place with the theme's motion
+    LaunchedEffect(state, state.drops) { state.runSettle(settleSpec) }
+    // The shadow rises from the touch and fades from the drop (owner: not when the row starts or stops moving),
+    // quickly, instead of switching; the dropped row stays above the others until it has settled (isLifted)
+    val liftSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val lifted = state.draggedKey != null
+    LaunchedEffect(state, lifted) {
+        animate(state.lift, if (lifted) 1f else 0f, animationSpec = liftSpec) { value, _ -> state.lift = value }
+        if (!lifted) state.liftKey = null
+    }
     val move by rememberUpdatedState(onMove)
     val drop by rememberUpdatedState(onDrop)
     val can by rememberUpdatedState(canMove)
@@ -151,11 +222,11 @@ fun Modifier.reorderableItem(
     liftedShape: Shape = RectangleShape,
     liftedElevation: Dp = 6.dp,
 ): Modifier = this
-    .zIndex(if (state.draggedKey == key) 1f else 0f)
+    .zIndex(if (state.isLifted(key) || key == state.liftKey) 1f else 0f)
     .graphicsLayer {
         translationY = state.offsetOf(key)
-        if (state.draggedKey == key) {
-            shadowElevation = liftedElevation.toPx()
+        if (key == state.liftKey) {
+            shadowElevation = liftedElevation.toPx() * state.lift
             shape = liftedShape
         }
     }

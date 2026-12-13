@@ -240,8 +240,8 @@ private fun AddToPlaylistSheet(
 }
 
 /**
- * Save as playlist (§8): the track playing and what follows, to a new playlist (a name) or over an
- * existing one (Replace, in the error color: it removes entries).
+ * Save as playlist (§8): the whole queue from its top (owner, GH #10 – as Winamp saved its list), to a new
+ * playlist (a name) or over an existing one (Replace, in the error color: it removes entries).
  */
 @Composable
 private fun SaveQueueDialog(
@@ -255,7 +255,6 @@ private fun SaveQueueDialog(
     var name by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<Int?>(null) }
     val target = playlists.firstOrNull { it.playlist.id == targetId }
-    val following = tracks.size - 1
     // The name field takes the keyboard at once, as New playlist does (P5b)
     val nameFocus = remember { FocusRequester() }
     LaunchedEffect(target == null) { if (target == null) nameFocus.requestFocus() }
@@ -273,7 +272,7 @@ private fun SaveQueueDialog(
         text = {
             Column {
                 Text(
-                    if (following > 0) pluralStringResource(R.plurals.msg_save_queue_what, following, following) else stringResource(R.string.msg_save_queue_current),
+                    pluralStringResource(R.plurals.msg_save_queue_all, tracks.size, formatCount(tracks.size)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.size(16.dp))

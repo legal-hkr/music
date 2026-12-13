@@ -2,6 +2,7 @@
 
 package sh.hnet.music.ui.player
 
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,16 +49,26 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -68,10 +80,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.text.htmlEncode
 import androidx.media3.common.Player
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import sh.hnet.music.R
 import sh.hnet.music.data.LibraryTrack
@@ -99,11 +114,12 @@ private fun rowsOf(queue: QueueSnapshot): List<Row> {
 }
 
 /**
- * The queue over now playing (SPEC §10), the whole of it in play order (owner's decision): played
- * tracks muted above the current one (tap plays one again; they don't move), the current track,
- * which the sheet opens on, then what follows – reordered by drag (never
- * above the current track; not while shuffled, when the order shown is the shuffle's). Swipe to
- * remove with Undo, clear with a confirmation. Repeat one lists the current track only.
+ * The queue over now playing (SPEC §10), the whole of it in play order: one list with the current track as a
+ * pointer, as a Winamp playlist (owner, 13.12.2026, GH #10) – every row, played, current or to come, moves by
+ * drag anywhere, above the current track too (not while shuffled, when the order shown is the shuffle's), and
+ * goes by a swipe with Undo – the current one too, which moves on as Next. Rows above the current track are
+ * muted: played in this pass (tap plays one again). The sheet opens on the current track. Clear keeps the
+ * current track, with Undo. Repeat one lists the current track only.
  */
 @Composable
 fun QueueSheet(
@@ -115,7 +131,7 @@ fun QueueSheet(
     tracks: Map<String, LibraryTrack>,
     player: PlayerConnection,
     onDismiss: () -> Unit,
-    /** The current track and what follows, as the sheet shows them (SPEC-playlists §8). */
+    /** The whole queue from its top, in the order the sheet shows it (owner, GH #10: as a .pls of Winamp's list). */
     onSaveAsPlaylist: (List<LibraryTrack>) -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -123,21 +139,23 @@ fun QueueSheet(
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = if (repeatMode == Player.REPEAT_MODE_ONE) 0 else queue.current.coerceAtLeast(0))
     // By key, not position: while a row is dragged the positions change but the current track doesn't
     val currentKey = remember(queue) { rowsOf(queue).getOrNull(queue.current)?.key }
-    val currentKeyNow by rememberUpdatedState(currentKey)
 
     val scope = rememberCoroutineScope()
     val snackbars = remember { SnackbarHostState() }
-    // The whole queue in play order: played tracks, the current one, what follows. Rows before the
-    // current one (playedCount of them) can be played again but not moved, and nothing moves above
-    // the current track. Drag is off while shuffled, so a row's position is the player's index.
+    // The whole queue in play order: played tracks, the current one, what follows; playedCount is the
+    // current track's place as the player last said it (the sheet scrolls there). Every row moves
+    // anywhere; drag is off while shuffled, so a row's position is the player's index.
     val rows = remember { mutableStateListOf<Row>() }
     var playedCount by remember { mutableIntStateOf(0) }
-    val playedNow by rememberUpdatedState(playedCount)
     var dragFrom by remember { mutableIntStateOf(-1) }
+    var pendingOrder by remember { mutableStateOf<List<String>?>(null) }
+    var pendingSince by remember { mutableLongStateOf(0L) }
+    var roomKept by remember { mutableStateOf(0.dp) }
+    var headerMin by remember { mutableIntStateOf(0) }
     val reorder = rememberReorderState(
         listState = listState,
-        // Only what follows the current track moves, and only among itself
-        canMove = { key -> key != currentKeyNow && rows.indexOfFirst { it.key == key } > playedNow },
+        // Every row passes every row (the list's other items – Clear, the room at the end – never)
+        canMove = { key -> rows.any { it.key == key } },
         onStart = { key -> dragFrom = rows.indexOfFirst { it.key == key } },
         onMove = { from, to ->
             val a = rows.indexOfFirst { it.key == from }
@@ -146,15 +164,30 @@ fun QueueSheet(
         },
         onDrop = { key ->
             val to = rows.indexOfFirst { it.key == key }
-            if (dragFrom >= 0 && to >= 0) player.move(dragFrom, to)
+            if (dragFrom >= 0 && to >= 0 && dragFrom != to) {
+                // The rows stay as dropped until the player's queue says the same (or a moment has passed): rebuilt
+                // from the queue before the move, they would flick back to the old order and then jump to the new
+                pendingOrder = rows.map { it.key }
+                pendingSince = SystemClock.uptimeMillis()
+                player.move(dragFrom, to)
+            }
             dragFrom = -1
         },
     )
-    // The player leads, except while a row is being dragged
+    // The current track the sheet last scrolled to, by key: rows moved past it (or it moved) mustn't glide the list
+    var shownCurrent by remember { mutableStateOf<String?>(null) }
+    // The player leads, except while a row is being dragged or a drop waits for the player to take it
     LaunchedEffect(queue, repeatMode, reorder.draggedKey) {
         if (reorder.draggedKey == null) {
-            val currentBefore = rows.getOrNull(playedCount)?.key
             val all = rowsOf(queue)
+            val waiting = pendingOrder
+            if (waiting != null) {
+                // The matching queue restarts this effect sooner; past the wait the queue leads whatever it says
+                val left = PENDING_MS - (SystemClock.uptimeMillis() - pendingSince)
+                if (all.map { it.key } != waiting && left > 0) delay(left)
+                pendingOrder = null
+            }
+            val currentBefore = shownCurrent
             val current = queue.current.coerceAtLeast(0)
             rows.clear()
             if (repeatMode == Player.REPEAT_MODE_ONE) {
@@ -165,8 +198,10 @@ fun QueueSheet(
                 rows.addAll(all)
                 playedCount = current
             }
-            // A new current track (Next, the end of one, a played one tapped) comes to the top
-            if (rows.getOrNull(playedCount)?.key != currentBefore) {
+            // A new current track (Next, the end of one, a played one tapped, the current one removed) comes to the top
+            val currentNow = rows.getOrNull(playedCount)?.key
+            if (currentNow != currentBefore) {
+                shownCurrent = currentNow
                 // After the next frame, when the room at the list's end is laid out too. On opening
                 // the sheet is placed there at once; a later change of track glides there
                 withFrameNanos { }
@@ -195,8 +230,15 @@ fun QueueSheet(
     ) {
         Box(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth()) {
-                Header(queue, repeatMode, tracks) {
-                    onSaveAsPlaylist(queue.items.drop(queue.current.coerceAtLeast(0)).mapNotNull { tracks[it.mediaId] })
+                // Never lower while the sheet is open: a drop that changes the tracks left changes the summary, and
+                // the button beside it wrapping under it (or back) moved the whole list under the finger
+                Header(
+                    queue, repeatMode, tracks,
+                    Modifier
+                        .heightIn(min = with(LocalDensity.current) { headerMin.toDp() })
+                        .onSizeChanged { if (it.height > headerMin) headerMin = it.height },
+                ) {
+                    onSaveAsPlaylist(queue.items.mapNotNull { tracks[it.mediaId] })
                 }
                 // The list fills the sheet, and with played tracks above the current one it ends in
                 // enough room for the current track to scroll to the top: the sheet opens halfway and
@@ -205,18 +247,28 @@ fun QueueSheet(
                 // errs on the small side and the room on the large one.
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                 val following = rows.size - playedCount
-                val room = if (playedCount == 0) 0.dp else (maxHeight - ROW_MIN * following - CLEAR_MIN).coerceAtLeast(0.dp)
+                val needed = if (playedCount == 0) 0.dp else (maxHeight - ROW_MIN * following - CLEAR_MIN).coerceAtLeast(0.dp)
+                // Only grows while the sheet is open: shrinking under a list scrolled to its end (a row dropped above
+                // the current track, one removed) would pull the whole list down
+                val room = maxOf(roomKept, needed)
+                SideEffect { roomKept = room }
                 LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
+                    // Where the current track stands now, while a drag moves rows past it too
+                    val currentPosition = rows.indexOfFirst { it.key == currentKey }
                     val entry: @Composable LazyItemScope.(Int, Row) -> Unit = { position, row ->
                         val isCurrent = row.key == currentKey
-                        val played = position < playedCount
-                        // Played rows and the current one stay put; nothing moves above the current one
-                        val movable = !shuffle && !isCurrent && !played
+                        // Above the current track: played in this pass (a row dragged below it is to come again)
+                        val played = position < currentPosition
+                        // Nothing to move with one row (Repeat one lists one); the only track isn't swiped away – the
+                        // sheet would close with its Undo (Clear empties a queue)
+                        val movable = !shuffle && rows.size > 1
+                        val removable = rows.size > 1
                         val track = tracks[row.item.mediaId]
                         val title = track?.displayTitle ?: row.item.title.orEmpty()
                         val rowModifier = Modifier
-                            .then(if (reorder.draggedKey == row.key) Modifier else Modifier.animateItem())
-                            .reorderableItem(reorder, row.key)
+                            .then(if (reorder.isLifted(row.key)) Modifier else Modifier.animateItem())
+                            // Lifted, the current row's shadow takes its inset, rounded card – not the full row's rectangle
+                            .reorderableItem(reorder, row.key, liftedShape = if (isCurrent) CURRENT_ROW_SHAPE else RectangleShape)
                         val content: @Composable () -> Unit = {
                             QueueRow(
                                 row = row,
@@ -224,19 +276,18 @@ fun QueueSheet(
                                 isCurrent = isCurrent,
                                 isPlaying = isPlaying,
                                 played = played,
-                                // The current track stays where it is: no handle
                                 reorderable = movable,
                                 onClick = { player.jumpTo(row.item.index) },
-                                onMoveUp = if (movable && position > playedCount + 1) ({ player.move(row.item.index, row.item.index - 1) }) else null,
+                                onMoveUp = if (movable && position > 0) ({ player.move(row.item.index, row.item.index - 1) }) else null,
                                 onMoveDown = if (movable && position < rows.lastIndex) ({ player.move(row.item.index, row.item.index + 1) }) else null,
-                                onRemove = if (!isCurrent) ({ removeWithUndo(player, row.item.index, track, title, removedText, undo, snackbars, scope) { sheetState.expand() } }) else null,
+                                onRemove = if (removable) ({ removeWithUndo(player, row.item.index, track, title, removedText, undo, snackbars, scope) { sheetState.expand() } }) else null,
                                 handleModifier = Modifier.dragHandle(reorder, row.key),
                             )
                         }
                         Box(rowModifier) {
                             // One structure for every row, swiping only switched off: replacing the
                             // row's content when a drag starts would drop the drag's own gesture
-                            val swipeable = !isCurrent && reorder.draggedKey == null
+                            val swipeable = removable && reorder.draggedKey == null
                             val dismiss = rememberSwipeToDismissBoxState()
                             LaunchedEffect(dismiss.currentValue) {
                                 if (dismiss.currentValue == SwipeToDismissBoxValue.EndToStart) {
@@ -250,12 +301,16 @@ fun QueueSheet(
                             SwipeToDismissBox(
                                 state = dismiss,
                                 enableDismissFromStartToEnd = false,
-                                // The current track can't be swiped away (Next moves on)
+                                // The current track too: it moves on, as Next (owner)
                                 enableDismissFromEndToStart = swipeable,
                                 backgroundContent = {
-                                    // Only while swiping: behind the inset, rounded current row it would show
+                                    // Only while swiping; behind the current row, inset and rounded as it is
                                     if (dismiss.dismissDirection == SwipeToDismissBoxValue.EndToStart) Box(
-                                        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(end = 24.dp),
+                                        Modifier
+                                            .fillMaxSize()
+                                            .padding(horizontal = if (isCurrent) 8.dp else 0.dp)
+                                            .background(MaterialTheme.colorScheme.errorContainer, if (isCurrent) RoundedCornerShape(20.dp) else RectangleShape)
+                                            .padding(end = 24.dp),
                                         contentAlignment = Alignment.CenterEnd,
                                     ) {
                                         Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
@@ -264,11 +319,8 @@ fun QueueSheet(
                             ) { content() }
                         }
                     }
-                    val currentRow = rows.getOrNull(playedCount)
-                    itemsIndexed(rows.take(playedCount), key = { _, row -> row.key }) { position, row -> entry(position, row) }
                     // The current track scrolls with the list (owner's decision; the sheet opens on it)
-                    if (currentRow != null) item(key = currentRow.key) { entry(playedCount, currentRow) }
-                    itemsIndexed(rows.drop(playedCount + 1), key = { _, row -> row.key }) { i, row -> entry(playedCount + 1 + i, row) }
+                    itemsIndexed(rows.toList(), key = { _, row -> row.key }) { position, row -> entry(position, row) }
                     if (rows.size > 1) {
                         item(key = "clear") {
                             DestructiveButton(
@@ -327,11 +379,11 @@ private fun removeWithUndo(
 }
 
 @Composable
-private fun Header(queue: QueueSnapshot, repeatMode: Int, tracks: Map<String, LibraryTrack>, onSaveAsPlaylist: () -> Unit) {
+private fun Header(queue: QueueSnapshot, repeatMode: Int, tracks: Map<String, LibraryTrack>, modifier: Modifier = Modifier, onSaveAsPlaylist: () -> Unit) {
     val following = if (queue.current < 0) emptyList() else queue.items.drop(queue.current + 1)
     // The button sits beside the title, or under it when the two don't fit (Polish at 1.3)
     FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp),
+        modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
@@ -349,9 +401,16 @@ private fun Header(queue: QueueSnapshot, repeatMode: Int, tracks: Map<String, Li
         Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (queue.items.isNotEmpty()) {
-        FilledTonalButton(onClick = onSaveAsPlaylist, contentPadding = ButtonDefaults.SmallContentPadding, modifier = Modifier.heightIn(min = 40.dp)) {
+        // "Save" alone (owner): the longer label wrapped under the summary whenever its length changed; the icon
+        // says where to, TalkBack hears the whole of it
+        val saveDescription = stringResource(R.string.title_save_as_playlist)
+        FilledTonalButton(
+            onClick = onSaveAsPlaylist,
+            contentPadding = ButtonDefaults.SmallContentPadding,
+            modifier = Modifier.heightIn(min = 40.dp).semantics { contentDescription = saveDescription },
+        ) {
             Icon(painterResource(R.drawable.ic_playlist_add), contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.button_save_as_playlist), modifier = Modifier.padding(start = 8.dp))
+            Text(stringResource(R.string.button_save), modifier = Modifier.padding(start = 8.dp))
         }
     }
     }
@@ -364,7 +423,7 @@ private fun QueueRow(
     isCurrent: Boolean,
     /** The player is playing (the current row's bars move) or paused (they stand). */
     isPlaying: Boolean,
-    /** Before the current track: its text muted (played; tap plays it again). */
+    /** Above the current track: its text muted (played in this pass; tap plays it again). */
     played: Boolean,
     reorderable: Boolean,
     onClick: () -> Unit,
@@ -382,11 +441,12 @@ private fun QueueRow(
     val downLabel = stringResource(R.string.label_move_down)
     val removeLabel = stringResource(R.string.label_remove_from_queue)
     val reorderLabel = stringResource(R.string.content_description_reorder, title)
-    // Played rows on the sheet's own background, only their text muted (owner trying it out)
+    // Played rows on the sheet's own background, only their text muted – title and artists in outline, the role a
+    // step further from the text's than onSurfaceVariant (owner: that one was hardly told from the rest)
     val container = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val content = when {
         isCurrent -> MaterialTheme.colorScheme.onSecondaryContainer
-        played -> MaterialTheme.colorScheme.onSurfaceVariant
+        played -> MaterialTheme.colorScheme.outline
         else -> MaterialTheme.colorScheme.onSurface
     }
     Surface(
@@ -410,7 +470,7 @@ private fun QueueRow(
             modifier = Modifier
                 .clickable(onClick = onClick)
                 .heightIn(min = 64.dp)
-                .padding(start = if (isCurrent) 8.dp else 16.dp, end = 4.dp),
+                .padding(start = if (isCurrent) 8.dp else 16.dp, end = if (isCurrent) 0.dp else 4.dp),
         ) {
             if (isCurrent) {
                 Box(
@@ -429,7 +489,7 @@ private fun QueueRow(
                     Text(
                         artists,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (isCurrent) content else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isCurrent || played) content else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -438,6 +498,8 @@ private fun QueueRow(
             if (reorderable) {
                 Box(
                     Modifier
+                        // The current row is inset 8 dp: its handle stands where the others' do
+                        .offset(x = if (isCurrent) 4.dp else 0.dp)
                         .size(48.dp)
                         .then(handleModifier)
                         .semantics { contentDescription = reorderLabel },
@@ -449,6 +511,17 @@ private fun QueueRow(
         }
     }
 }
+
+/** The current row's card within its full-width slot: inset 8 dp at each side, 20 dp corners (QueueRow). */
+private val CURRENT_ROW_SHAPE = object : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
+        val inset = 8.dp.toPx()
+        Outline.Rounded(RoundRect(inset, 0f, size.width - inset, size.height, CornerRadius(20.dp.toPx())))
+    }
+}
+
+/** How long dropped rows wait for the player's queue to show the move before the queue leads again. */
+private const val PENDING_MS = 1_000L
 
 /** The least height of a queue row and of the Clear queue button with its padding (QueueRow, the clear item). */
 private val ROW_MIN = 64.dp
