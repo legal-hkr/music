@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import sh.hnet.music.backup.BackupSettings
 import sh.hnet.music.library.AlbumSort
+import sh.hnet.music.library.GenreSort
 import sh.hnet.music.library.PlaylistFormat
 import sh.hnet.music.library.PlaylistSort
 import sh.hnet.music.library.TrackSort
@@ -59,6 +60,14 @@ class Preferences(private val context: Context) {
 
     suspend fun setPlaylistSort(sort: PlaylistSort) = context.settings.edit { it[playlistSortKey] = sort.name }
 
+    private val genreSortKey = stringPreferencesKey("genre_sort")
+
+    val genreSort: Flow<GenreSort> = context.settings.data.map { prefs ->
+        prefs[genreSortKey]?.let { name -> GenreSort.entries.firstOrNull { it.name == name } } ?: GenreSort.NAME
+    }
+
+    suspend fun setGenreSort(sort: GenreSort) = context.settings.edit { it[genreSortKey] = sort.name }
+
     private val exportFormatKey = stringPreferencesKey("playlist_export_format")
 
     /** The last format chosen in the export dialog (§10). */
@@ -83,7 +92,7 @@ class Preferences(private val context: Context) {
     suspend fun backupSettings(): BackupSettings {
         val prefs = context.settings.data.first()
         return BackupSettings(
-            sorts = BackupSettings.Sorts(albums = prefs[albumSortKey], tracks = prefs[trackSortKey], playlists = prefs[playlistSortKey]),
+            sorts = BackupSettings.Sorts(albums = prefs[albumSortKey], tracks = prefs[trackSortKey], playlists = prefs[playlistSortKey], genres = prefs[genreSortKey]),
             libraryViews = BackupSettings.LibraryViews(
                 order = prefs[viewOrderKey]?.let { LibraryView.order(it).map(LibraryView::name) }.orEmpty(),
                 opensOn = prefs[startViewKey],
@@ -113,6 +122,7 @@ class Preferences(private val context: Context) {
         backup.sorts.albums?.let { prefs[albumSortKey] = it }
         backup.sorts.tracks?.let { prefs[trackSortKey] = it }
         backup.sorts.playlists?.let { prefs[playlistSortKey] = it }
+        backup.sorts.genres?.let { prefs[genreSortKey] = it }
         if (backup.libraryViews.order.isNotEmpty()) prefs[viewOrderKey] = backup.libraryViews.order.joinToString(",")
         backup.libraryViews.opensOn?.let { prefs[startViewKey] = it }
         backup.playback.replayGain?.let { prefs[gainModeKey] = it }
@@ -152,7 +162,7 @@ class Preferences(private val context: Context) {
 
     suspend fun setViewOrder(order: List<LibraryView>) = context.settings.edit { it[viewOrderKey] = LibraryView.save(order) }
 
-    /** The view the Library opens on: one of the four, or null for Last used (§4.2); Albums by default. */
+    /** The view the Library opens on: one of the five, or null for Last used (§4.2); Albums by default. */
     val startView: Flow<LibraryView?> = context.settings.data.map { prefs ->
         when (val name = prefs[startViewKey]) {
             null -> LibraryView.ALBUMS

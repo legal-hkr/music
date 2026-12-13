@@ -58,7 +58,7 @@ import sh.hnet.music.ui.library.LibraryView
 import sh.hnet.music.ui.library.LibraryViewSwitch
 
 /**
- * Settings › Library views (SPEC-settings-v2 §4): the order of the four views, reordered by
+ * Settings › Library views (SPEC-settings-v2 §4, SPEC-genres §8): the order of the five views, reordered by
  * dragging (the queue's and playlists' own component) and saved on drop, under a preview of the
  * switch in that order, then the view the Library opens on.
  */

@@ -441,6 +441,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             snackbars = snackbars,
                             messageScope = scope,
                             onOpenPlaylist = { currentStack.add(Screen.Playlist(it)) },
+                            onOpenGenre = { currentStack.add(Screen.Genre(it)) },
                         )
                     }
                     entry<Screen.Album> { key ->

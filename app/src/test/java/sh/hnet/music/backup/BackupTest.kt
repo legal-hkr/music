@@ -19,7 +19,7 @@ class BackupTest {
         appVersionCode = 1,
         createdAt = "2026-11-09T14:20:05Z",
         settings = BackupSettings(
-            sorts = BackupSettings.Sorts(albums = "ALBUM_ARTIST", tracks = "TITLE", playlists = "RECENTLY_CHANGED"),
+            sorts = BackupSettings.Sorts(albums = "ALBUM_ARTIST", tracks = "TITLE", playlists = "RECENTLY_CHANGED", genres = "TRACK_COUNT"),
             libraryViews = BackupSettings.LibraryViews(order = listOf("ALBUMS", "PLAYLISTS", "ARTISTS", "TRACKS"), opensOn = "LAST_USED"),
             playback = BackupSettings.Playback(replayGain = "ALBUM", preampDb = -6f, preventClipping = true, dsdPcmRate = 176_400),
             exportFormat = "M3U8",

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import sh.hnet.music.MusicApplication
 import sh.hnet.music.R
 import sh.hnet.music.data.LibraryTrack
@@ -32,6 +33,8 @@ import sh.hnet.music.library.Artist
 import sh.hnet.music.library.Artists
 import sh.hnet.music.library.DeletedPlaylist
 import sh.hnet.music.library.Genre
+import sh.hnet.music.library.GenreSort
+import sh.hnet.music.library.Genres
 import sh.hnet.music.library.PlaylistFormat
 import sh.hnet.music.library.PlaylistPage
 import sh.hnet.music.library.PlaylistRepository
@@ -164,6 +167,31 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     fun artistTracks(name: String): Flow<Sorted<LibraryTrack>?> = combine(artist(name), trackSort, repository.playCounts, listLocale) { artist, sort, counts, locale ->
         artist?.let { Tracks.sort(it.tracks, sort, locale, counts) }
     }.flowOn(Dispatchers.Default)
+
+    val genreSort: StateFlow<GenreSort> = app.preferences.genreSort
+        .stateIn(viewModelScope, SharingStarted.Eagerly, GenreSort.NAME)
+
+    fun setGenreSort(sort: GenreSort) {
+        viewModelScope.launch { app.preferences.setGenreSort(sort) }
+    }
+
+    /** The Genres view: the genres sorted (without "No genre") and "No genre" when some track has none; null until loaded. */
+    val genres: StateFlow<Pair<Sorted<Genre>, Genre?>?> = combine(repository.genres, genreSort, repository.playCounts, listLocale) { index, sort, counts, locale ->
+        index?.let { Genres.sort(it.genres, sort, locale, counts) to it.none }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /**
+     * Runs [action] with a genre's tracks in their "Show all" order (the Tracks view's sort): what a genre row's menu
+     * acts on (SPEC-genres §4.5). Sorted off the main thread – a genre may have thousands of tracks.
+     */
+    fun withGenreOrder(genre: Genre, action: (List<LibraryTrack>) -> Unit) {
+        val sort = trackSort.value
+        val locale = listLocale.value
+        val counts = repository.playCounts.value
+        viewModelScope.launch {
+            action(withContext(Dispatchers.Default) { Tracks.sort(genre.tracks, sort, locale, counts).items })
+        }
+    }
 
     fun genre(key: String): Flow<Genre?> = repository.genres.map { it?.genre(key) }
 

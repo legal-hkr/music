@@ -54,7 +54,7 @@ data class BackupSettings(
     val output: BackupOutput? = null,
 ) {
     @Serializable
-    data class Sorts(val albums: String? = null, val tracks: String? = null, val playlists: String? = null)
+    data class Sorts(val albums: String? = null, val tracks: String? = null, val playlists: String? = null, val genres: String? = null)
 
     /** [opensOn] a view's name or "LAST_USED". */
     @Serializable

@@ -21,7 +21,8 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 ### Library
 
 - **Your folders only**: Add the folders with your music through Android’s folder picker; Music sees nothing else on the phone
-- **Albums, artists, tracks and playlists**: Four views in the order you choose, opening on the one you pick or the last one used; albums group by album and album artist, with compilations and multi-disc albums grouped properly. Albums, artists and tracks have section headers that follow the sort order: letters, years, or this year’s months for Recently added
+- **Albums, artists, tracks, playlists and genres**: Five views in the order you choose, opening on the one you pick or the last one used; albums group by album and album artist, with compilations and multi-disc albums grouped properly. Albums, artists, tracks and genres have section headers that follow the sort order: letters, years, or this year’s months for Recently added
+- **Genres**: Read from the files’ genre tags (several in one tag split at semicolons and commas); each genre has its own page with its albums and tracks, and an album’s page names its genres next to the year
 - **Search**: Albums, artists, tracks and playlists at once, ignoring diacritics
 - **Scanning**: New and changed files are picked up on every start, or on demand; very short files (sounds, voice notes) can be left out
 - **Covers**: The cover embedded in each file, or else an image named `cover`, `folder`, `front` or `album` (JPEG, PNG or WebP) from the track’s folder, or from the album folder when the discs are in subfolders such as `CD1` or `Disc 2`

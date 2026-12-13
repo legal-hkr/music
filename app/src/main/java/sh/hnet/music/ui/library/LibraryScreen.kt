@@ -91,13 +91,16 @@ enum class LibraryView(val label: Int, val icon: Int, val selectedIcon: Int) {
     PLAYLISTS(R.string.label_view_playlists, R.drawable.ic_playlist_play_outlined, R.drawable.ic_playlist_play),
     ALBUMS(R.string.label_view_albums, R.drawable.ic_album_outlined, R.drawable.ic_album),
     ARTISTS(R.string.label_view_artists, R.drawable.ic_person_outlined, R.drawable.ic_person),
-    TRACKS(R.string.label_view_tracks, R.drawable.ic_music_note_outlined, R.drawable.ic_music_note);
+    TRACKS(R.string.label_view_tracks, R.drawable.ic_music_note_outlined, R.drawable.ic_music_note),
+
+    /** Added last (SPEC-genres §3): new installs and saved orders alike get it at the end. */
+    GENRES(R.string.label_view_genres, R.drawable.ic_genres_outlined, R.drawable.ic_genres);
 
     companion object {
         /**
          * The views in a saved order (names joined by commas): known names in their saved order,
          * once each, then any view the saved order lacks (one added in a later version) in its
-         * default place. All four always stay (SPEC-settings-v2 §4.1).
+         * default place – the end. All five always stay (SPEC-settings-v2 §4.1).
          */
         fun order(saved: String?): List<LibraryView> {
             val named = saved.orEmpty().split(',').mapNotNull { name -> entries.firstOrNull { it.name == name.trim() } }.distinct()
@@ -122,6 +125,7 @@ fun LibraryScreen(
     /** Outlives this screen, for snackbars whose Undo must survive leaving it. */
     messageScope: CoroutineScope,
     onOpenPlaylist: (Long) -> Unit,
+    onOpenGenre: (String) -> Unit,
 ) {
     val hasTracks by viewModel.hasTracks.collectAsStateWithLifecycle()
     // Switching views is a step in history: Back returns to the previous view
@@ -131,6 +135,7 @@ fun LibraryScreen(
     val artistsList = rememberLazyListState()
     val tracksList = rememberLazyListState()
     val playlistsList = rememberLazyListState()
+    val genresList = rememberLazyListState()
 
     BackHandler(enabled = current != null && viewModel.viewHistory.isNotEmpty()) { viewModel.previousView() }
     val view = current
@@ -163,6 +168,7 @@ fun LibraryScreen(
                         tracks?.let { TrackList(viewModel, it, tracksList, navigation, headers = true) }
                     }
                     LibraryView.PLAYLISTS -> PlaylistsView(viewModel, playlistsList, snackbars, messageScope, onOpenPlaylist)
+                    LibraryView.GENRES -> GenresView(viewModel, genresList, onOpenGenre)
                 }
             }
         }
@@ -185,7 +191,8 @@ fun LibraryViewSwitch(views: List<LibraryView>, selected: LibraryView, onSelect:
         contentAlignment = Alignment.CenterStart,
     ) {
         val gap = ButtonGroupDefaults.ConnectedSpaceBetween
-        val compact = 56.dp
+        // 48 dp since the fifth view (SPEC-genres §3: at 56 the selected one had no room for its label on a 360 dp phone)
+        val compact = 48.dp
         val wide = maxWidth - (compact + gap) * (views.size - 1)
         val widthSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
         Row(
