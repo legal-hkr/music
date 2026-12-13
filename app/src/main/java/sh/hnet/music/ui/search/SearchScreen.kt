@@ -52,15 +52,16 @@ import sh.hnet.music.ui.components.formatCount
 import sh.hnet.music.ui.library.AlbumRow
 import sh.hnet.music.ui.library.ArtistRow
 import sh.hnet.music.ui.library.BrowseViewModel
+import sh.hnet.music.ui.library.GenreRow
 import sh.hnet.music.ui.library.PlaylistListRow
 import sh.hnet.music.ui.library.rememberPlaylistRowActions
 import sh.hnet.music.ui.library.trackLine
 
 private const val SHOWN = 3
 
-private enum class Group { ALBUMS, ARTISTS, TRACKS, PLAYLISTS }
+private enum class Group { ALBUMS, ARTISTS, GENRES, TRACKS, PLAYLISTS }
 
-/** The Search destination (SPEC §8): one field over albums, artists and tracks. */
+/** The Search destination (SPEC §8): one field over albums, artists, genres, tracks and playlists. */
 @Composable
 fun SearchScreen(
     viewModel: SearchViewModel,
@@ -69,6 +70,7 @@ fun SearchScreen(
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
     onOpenPlaylist: (Long) -> Unit,
+    onOpenGenre: (String) -> Unit,
     snackbars: SnackbarHostState,
     messageScope: CoroutineScope,
 ) {
@@ -128,6 +130,12 @@ fun SearchScreen(
                 group(Group.ARTISTS, results.artists.size, Group.ARTISTS in expanded, R.string.label_view_artists, R.plurals.button_show_all_artists, { expanded = expanded + it }) {
                     items((if (Group.ARTISTS in expanded) results.artists else results.artists.take(SHOWN)), key = { "r:" + it.key }) { artist ->
                         ArtistRow(artist) { onOpenArtist(artist.name) }
+                    }
+                }
+                // After Artists (SPEC-genres §7); rows as the Genres view's, menu included, as Playlists' here
+                group(Group.GENRES, results.genres.size, Group.GENRES in expanded, R.string.label_view_genres, R.plurals.button_show_all_genres, { expanded = expanded + it }) {
+                    items((if (Group.GENRES in expanded) results.genres else results.genres.take(SHOWN)), key = { "g:" + it.key }) { genre ->
+                        GenreRow(genre, browse) { keyboard?.hide(); onOpenGenre(genre.key) }
                     }
                 }
                 group(Group.TRACKS, results.tracks.size, Group.TRACKS in expanded, R.string.label_view_tracks, R.plurals.button_show_all_tracks, { expanded = expanded + it }) {

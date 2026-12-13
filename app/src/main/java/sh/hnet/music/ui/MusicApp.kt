@@ -496,6 +496,7 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             onOpenArtist = { currentStack.add(Screen.Artist(it)) },
                             // Pushed on the Search stack (§11)
                             onOpenPlaylist = { currentStack.add(Screen.Playlist(it)) },
+                            onOpenGenre = { currentStack.add(Screen.Genre(it)) },
                             snackbars = snackbars,
                             messageScope = scope,
                         )

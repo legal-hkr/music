@@ -20,6 +20,8 @@ import sh.hnet.music.MusicApplication
 import sh.hnet.music.library.AlbumSort
 import sh.hnet.music.library.Albums
 import sh.hnet.music.library.Artists
+import sh.hnet.music.library.GenreSort
+import sh.hnet.music.library.Genres
 import sh.hnet.music.library.PlaylistRepository
 import sh.hnet.music.library.PlaylistSort
 import sh.hnet.music.library.SearchIndex
@@ -57,11 +59,15 @@ class SearchViewModel(private val app: MusicApplication) : ViewModel() {
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     @OptIn(FlowPreview::class)
-    val results: StateFlow<SearchResults> = combine(query.debounce(150), index, app.playlists.playlists) { query, index, playlists ->
+    val results: StateFlow<SearchResults> = combine(query.debounce(150), index, app.playlists.playlists, repository.genres) { query, index, playlists, genres ->
         val found = index?.search(query) ?: SearchResults()
-        // Playlists in name order before ranking, as the other kinds use the library's order
+        // Playlists and genres in name order before ranking, as the other kinds use the library's order
         val byName = PlaylistRepository.sort(playlists.orEmpty(), PlaylistSort.NAME, Locale.getDefault())
-        found.copy(playlists = index?.searchPlaylists(byName, query).orEmpty())
+        val genresByName = Genres.sort(genres?.genres.orEmpty(), GenreSort.NAME, Locale.getDefault()).items
+        found.copy(
+            playlists = index?.searchPlaylists(byName, query).orEmpty(),
+            genres = index?.searchGenres(genresByName, query).orEmpty(),
+        )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, SearchResults())
 
     fun clear() = field.clearText()

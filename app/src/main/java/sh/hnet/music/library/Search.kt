@@ -9,8 +9,9 @@ data class SearchResults(
     val artists: List<Artist> = emptyList(),
     val tracks: List<LibraryTrack> = emptyList(),
     val playlists: List<PlaylistSummary> = emptyList(),
+    val genres: List<Genre> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = albums.isEmpty() && artists.isEmpty() && tracks.isEmpty() && playlists.isEmpty()
+    val isEmpty: Boolean get() = albums.isEmpty() && artists.isEmpty() && tracks.isEmpty() && playlists.isEmpty() && genres.isEmpty()
 }
 
 /**
@@ -36,6 +37,13 @@ class SearchIndex(albums: List<Album>, artists: List<Artist>, tracks: List<Libra
         val terms = words(query)
         if (terms.isEmpty()) return emptyList()
         return rank(playlists.map { Entry(it, words(it.playlist.name), normalize(it.playlist.name)) }, terms)
+    }
+
+    /** Genres by name, with the same rules (SPEC-genres §7); "No genre" is never one of [genres]. Few, so not indexed ahead. */
+    fun searchGenres(genres: List<Genre>, query: String): List<Genre> {
+        val terms = words(query)
+        if (terms.isEmpty()) return emptyList()
+        return rank(genres.map { Entry(it, words(it.name), normalize(it.name)) }, terms)
     }
 
     /** Matching items, word-start matches first; the input order (the library's sort) otherwise. */

@@ -718,4 +718,8 @@
     <string name="menu_shuffle">Shuffle</string>
     <string name="msg_no_genres">No track has a genre tag.</string>
     <string name="content_description_add_genre_to_playlist">Add the genre’s tracks to playlist</string>
+    <plurals name="button_show_all_genres">
+        <item quantity="one">Show %s genre</item>
+        <item quantity="other">Show all %s genres</item>
+    </plurals>
 </resources>

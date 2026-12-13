@@ -1,5 +1,6 @@
 package sh.hnet.music.library
 
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -52,5 +53,21 @@ class SearchTest {
         // Both start a word with "wiecz": the input order stays (the app passes them in name order)
         assertEquals(listOf("Na wieczór", "Wieczorem"), index.searchPlaylists(playlists, "wiecz").map { it.playlist.name })
         assertTrue(index.searchPlaylists(playlists, "łódź").isEmpty())
+    }
+
+    @Test
+    fun genresByNameWithTheSameRules() {
+        val tagged = listOf("Electronic", "Electro-Funk", "Muzyka elektroniczna", "Rock", "Muzyka ludowa").mapIndexed { n, genre ->
+            track("G$n", album = "Album $n").copy(genres = listOf(genre))
+        } + track("Untagged")
+        val genres = Genres.sort(Genres.build(tagged, Albums.group(tagged)).genres, GenreSort.NAME, Locale.ROOT).items
+        assertEquals(listOf("Electro-Funk", "Electronic"), index.searchGenres(genres, "electro").map { it.name })
+        assertEquals(listOf("Electro-Funk", "Electronic", "Muzyka elektroniczna"), index.searchGenres(genres, "ele").map { it.name })
+        // Inside a word: after the word-start matches
+        assertEquals(listOf("Electronic", "Muzyka elektroniczna"), index.searchGenres(genres, "tronic").map { it.name })
+        // Diacritics ignored ("łudowa" finds "ludowa")
+        assertEquals(listOf("Muzyka ludowa"), index.searchGenres(genres, "łudowa").map { it.name })
+        assertEquals(listOf("Rock"), index.searchGenres(genres, "ROCK").map { it.name })
+        assertTrue(index.searchGenres(genres, "").isEmpty())
     }
 }

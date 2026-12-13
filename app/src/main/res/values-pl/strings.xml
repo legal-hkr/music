@@ -775,4 +775,10 @@
     <string name="menu_shuffle">Losowo</string>
     <string name="msg_no_genres">Żaden utwór nie ma tagu gatunku.</string>
     <string name="content_description_add_genre_to_playlist">Dodaj utwory z gatunku do playlisty</string>
+    <plurals name="button_show_all_genres">
+        <item quantity="one">Pokaż %s gatunek</item>
+        <item quantity="few">Pokaż wszystkie %s gatunki</item>
+        <item quantity="many">Pokaż wszystkie %s gatunków</item>
+        <item quantity="other">Pokaż wszystkie %s gatunku</item>
+    </plurals>
 </resources>
