@@ -760,4 +760,19 @@
     <string name="error_play_output"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>: wyjście dźwięku nie odpowiada.]]></string>
     <string name="error_play_failed"><![CDATA[Nie udało się odtworzyć utworu <b>%1$s</b>.]]></string>
     <string name="error_play_nothing">Nie udało się odtworzyć żadnego utworu z kolejki.</string>
+    <!-- Gatunki (SPEC-genres, GH #7) -->
+    <string name="label_view_genres">Gatunki</string>
+    <plurals name="label_genre_count">
+        <item quantity="one">%s gatunek</item>
+        <item quantity="few">%s gatunki</item>
+        <item quantity="many">%s gatunków</item>
+        <item quantity="other">%s gatunku</item>
+    </plurals>
+    <string name="label_sort_track_count">Liczba utworów</string>
+    <string name="label_no_genre">Bez gatunku</string>
+    <string name="title_genre_also_on">Występuje też na</string>
+    <string name="label_album_tracks_of_total">%1$s z %2$s utworów</string>
+    <string name="menu_shuffle">Losowo</string>
+    <string name="msg_no_genres">Żaden utwór nie ma tagu gatunku.</string>
+    <string name="content_description_add_genre_to_playlist">Dodaj utwory z gatunku do playlisty</string>
 </resources>

@@ -74,6 +74,7 @@ import sh.hnet.music.R
 import sh.hnet.music.library.Album
 import sh.hnet.music.library.AlbumSort
 import sh.hnet.music.library.SectionRow
+import sh.hnet.music.library.Sorted
 import sh.hnet.music.ui.components.Cover
 import sh.hnet.music.ui.components.EmptyState
 import sh.hnet.music.ui.components.FastScroller
@@ -238,8 +239,13 @@ fun LibraryViewSwitch(views: List<LibraryView>, selected: LibraryView, onSelect:
 @Composable
 private fun AlbumsView(viewModel: BrowseViewModel, state: LazyGridState, onOpenAlbum: (String) -> Unit) {
     val albums by viewModel.albums.collectAsStateWithLifecycle()
+    AlbumGrid(viewModel, albums ?: return, state, onOpenAlbum)
+}
+
+/** Albums with count, sort chip and fast scroller: the Albums view and a genre's "Show all" page (no section headers there). */
+@Composable
+fun AlbumGrid(viewModel: BrowseViewModel, sorted: Sorted<Album>, state: LazyGridState, onOpenAlbum: (String) -> Unit) {
     val sort by viewModel.albumSort.collectAsStateWithLifecycle()
-    val sorted = albums ?: return
     val list = sorted.items
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
@@ -250,7 +256,11 @@ private fun AlbumsView(viewModel: BrowseViewModel, state: LazyGridState, onOpenA
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = LIST_HEADER_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
-                ListHeader(pluralStringResource(R.plurals.label_album_count, list.size, formatCount(list.size))) {
+                // Without section headers the first tiles keep the gap a header would have given them
+                ListHeader(
+                    pluralStringResource(R.plurals.label_album_count, list.size, formatCount(list.size)),
+                    if (sorted.headers) Modifier else Modifier.padding(bottom = 8.dp),
+                ) {
                     SortChip(AlbumSort.entries, sort, { stringResource(it.label()) }, viewModel::setAlbumSort)
                 }
             }
@@ -271,7 +281,7 @@ private fun AlbumsView(viewModel: BrowseViewModel, state: LazyGridState, onOpenA
                 }
             }
         }
-        FastScroller(state, scrollerLabels(sorted.rows), firstItem = 1, modifier = Modifier.align(Alignment.TopEnd), snapToSections = true)
+        FastScroller(state, scrollerLabels(sorted.rows), firstItem = 1, modifier = Modifier.align(Alignment.TopEnd), snapToSections = sorted.headers)
     }
 }
 

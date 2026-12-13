@@ -19,6 +19,10 @@ sealed interface Screen : NavKey {
     @Serializable data class Album(val key: String) : Screen
     @Serializable data class Artist(val name: String) : Screen
     @Serializable data class ArtistTracks(val name: String) : Screen
+    /** A genre's page; the key of "No genre" is empty (Genres.NONE). */
+    @Serializable data class Genre(val key: String) : Screen
+    @Serializable data class GenreTracks(val key: String) : Screen
+    @Serializable data class GenreAlbums(val key: String) : Screen
     @Serializable data class Playlist(val id: Long) : Screen
     @Serializable data object Search : Screen
     @Serializable data object Settings : Screen

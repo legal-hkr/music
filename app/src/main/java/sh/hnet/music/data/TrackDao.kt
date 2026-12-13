@@ -124,7 +124,7 @@ interface TrackDao {
         "SELECT documentUri, folderUri, relativePath, title, artists, album, albumArtists, trackNumber, " +
             "discNumber, year, durationMs, compilation, titleSort, artistSort, albumSort, albumArtistSort, " +
             "lastModified, size, hasEmbeddedCover, trackGainDb, trackPeak, albumGainDb, albumPeak, " +
-            "folderCover_uri, folderCover_size, folderCover_lastModified FROM track",
+            "folderCover_uri, folderCover_size, folderCover_lastModified, genres FROM track",
     )
     fun observeLibrary(): Flow<List<LibraryTrack>>
 
@@ -132,7 +132,7 @@ interface TrackDao {
         "SELECT documentUri, folderUri, relativePath, title, artists, album, albumArtists, trackNumber, " +
             "discNumber, year, durationMs, compilation, titleSort, artistSort, albumSort, albumArtistSort, " +
             "lastModified, size, hasEmbeddedCover, trackGainDb, trackPeak, albumGainDb, albumPeak, " +
-            "folderCover_uri, folderCover_size, folderCover_lastModified FROM track WHERE documentUri IN (:uris)",
+            "folderCover_uri, folderCover_size, folderCover_lastModified, genres FROM track WHERE documentUri IN (:uris)",
     )
     suspend fun libraryTracks(uris: List<String>): List<LibraryTrack>
 

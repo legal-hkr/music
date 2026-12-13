@@ -165,6 +165,8 @@ data class LibraryTrack(
     val albumGainDb: Float? = null,
     val albumPeak: Float? = null,
     @Embedded(prefix = FolderCover.PREFIX) val folderCover: FolderCover? = null,
+    /** The genre tag's values as read; Genres.split makes genres of them. */
+    val genres: List<String> = emptyList(),
 ) {
     /** A picture to show: the file's own, else the one in its folder. */
     val hasCover: Boolean

@@ -31,6 +31,7 @@ import sh.hnet.music.library.Albums
 import sh.hnet.music.library.Artist
 import sh.hnet.music.library.Artists
 import sh.hnet.music.library.DeletedPlaylist
+import sh.hnet.music.library.Genre
 import sh.hnet.music.library.PlaylistFormat
 import sh.hnet.music.library.PlaylistPage
 import sh.hnet.music.library.PlaylistRepository
@@ -162,6 +163,24 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     /** An artist's tracks in the Tracks view's order (the "Show all" page). */
     fun artistTracks(name: String): Flow<Sorted<LibraryTrack>?> = combine(artist(name), trackSort, repository.playCounts, listLocale) { artist, sort, counts, locale ->
         artist?.let { Tracks.sort(it.tracks, sort, locale, counts) }
+    }.flowOn(Dispatchers.Default)
+
+    fun genre(key: String): Flow<Genre?> = repository.genres.map { it?.genre(key) }
+
+    /** The genres an album's page names next to its year (SPEC-genres §6). */
+    fun albumGenres(albumKey: String): Flow<List<Genre>> = repository.genres.map { it?.ofAlbum(albumKey).orEmpty() }
+
+    /** A genre's tracks in the Tracks view's order: its "Show all" page, and what Play and Shuffle play (SPEC-genres §5.4). */
+    fun genreTracks(key: String): Flow<Sorted<LibraryTrack>?> = combine(genre(key), trackSort, repository.playCounts, listLocale) { genre, sort, counts, locale ->
+        genre?.let { Tracks.sort(it.tracks, sort, locale, counts) }
+    }.flowOn(Dispatchers.Default)
+
+    /** The albums a genre has at least half of, in the Albums view's order, without section headers (its "Show all" page). */
+    fun genreAlbums(key: String): Flow<Sorted<Album>?> = combine(genre(key), albumSort, listLocale, today) { genre, sort, locale, _ ->
+        genre?.let {
+            val sorted = Albums.sort(it.mainAlbums.map { entry -> entry.album }, sort, locale)
+            Sorted(sorted, sorted.map { album -> Albums.section(album, sort, locale) }, headers = false)
+        }
     }.flowOn(Dispatchers.Default)
 
     val playlistSort: StateFlow<PlaylistSort> = app.preferences.playlistSort

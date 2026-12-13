@@ -102,6 +102,9 @@ import sh.hnet.music.ui.library.AlbumScreen
 import sh.hnet.music.ui.library.ArtistScreen
 import sh.hnet.music.ui.library.ArtistTracksScreen
 import sh.hnet.music.ui.library.BrowseViewModel
+import sh.hnet.music.ui.library.GenreAlbumsScreen
+import sh.hnet.music.ui.library.GenreScreen
+import sh.hnet.music.ui.library.GenreTracksScreen
 import sh.hnet.music.ui.library.LibraryScreen
 import sh.hnet.music.ui.library.LibraryView
 import sh.hnet.music.ui.library.LocalAddToPlaylist
@@ -447,7 +450,25 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
                             navigation = trackNavigation,
                             onBack = back,
                             onOpenArtist = { currentStack.add(Screen.Artist(it)) },
+                            onOpenGenre = { currentStack.add(Screen.Genre(it)) },
                         )
+                    }
+                    entry<Screen.Genre> { key ->
+                        GenreScreen(
+                            browse,
+                            key.key,
+                            navigation = trackNavigation,
+                            onBack = back,
+                            onOpenAlbum = { currentStack.add(Screen.Album(it)) },
+                            onShowAllAlbums = { currentStack.add(Screen.GenreAlbums(key.key)) },
+                            onShowAllTracks = { currentStack.add(Screen.GenreTracks(key.key)) },
+                        )
+                    }
+                    entry<Screen.GenreTracks> { key ->
+                        GenreTracksScreen(browse, key.key, trackNavigation, onBack = back)
+                    }
+                    entry<Screen.GenreAlbums> { key ->
+                        GenreAlbumsScreen(browse, key.key, onBack = back, onOpenAlbum = { currentStack.add(Screen.Album(it)) })
                     }
                     entry<Screen.Artist> { key ->
                         ArtistScreen(

@@ -109,8 +109,8 @@ fun ArtistScreen(
             if (shown.ownAlbums.isNotEmpty()) {
                 item(key = "albumsTitle") { SectionTitle(stringResource(R.string.title_artist_albums)) }
                 item(key = "albums") {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(shown.ownAlbums, key = { it.key }) { album -> SmallAlbumTile(album) { onOpenAlbum(album.key) } }
+                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(SMALL_TILE_GAP)) {
+                        items(shown.ownAlbums, key = { it.key }) { album -> SmallAlbumTile(album, album.year?.toString()) { onOpenAlbum(album.key) } }
                     }
                 }
             }
@@ -176,8 +176,9 @@ private fun Header(artist: Artist) {
     }
 }
 
+/** A section's title on an artist's or a genre's page. */
 @Composable
-private fun SectionTitle(text: String) {
+fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium,
@@ -185,17 +186,22 @@ private fun SectionTitle(text: String) {
     )
 }
 
+/** An album in a page's row of tiles: cover, title and [second] under it (an artist's page: the year; a genre's: the album artist). */
 @Composable
-private fun SmallAlbumTile(album: Album, onClick: () -> Unit) {
-    Column(Modifier.width(136.dp).clickable(onClick = onClick)) {
+fun SmallAlbumTile(album: Album, second: String?, onClick: () -> Unit) {
+    Column(Modifier.width(SMALL_TILE).clickable(onClick = onClick)) {
         Cover(album.coverTrack, RoundedCornerShape(12.dp), Modifier.fillMaxWidth().aspectRatio(1f))
         Spacer(Modifier.height(8.dp))
         Text(album.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        album.year?.let {
-            Text(it.toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        second?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
+
+/** The width of a [SmallAlbumTile], and the gap between them in their row. */
+val SMALL_TILE = 136.dp
+val SMALL_TILE_GAP = 12.dp
 
 /** An album as a row: cover, title, "album artist (year)" (Appears on, search results). */
 @Composable

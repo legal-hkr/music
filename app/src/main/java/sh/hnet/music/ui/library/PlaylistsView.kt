@@ -5,6 +5,7 @@ package sh.hnet.music.ui.library
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,6 +64,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import sh.hnet.music.R
+import sh.hnet.music.data.LibraryTrack
 import sh.hnet.music.library.PlaylistSort
 import sh.hnet.music.library.PlaylistSummary
 import sh.hnet.music.library.PlaylistTransfer
@@ -384,37 +386,54 @@ private fun PlaylistMenu(
 @Composable
 fun PlaylistPicture(summary: PlaylistSummary, size: Dp) {
     val covers = summary.coverTracks
-    val shape = RoundedCornerShape(if (size >= 96.dp) 28.dp else 12.dp)
-    Box(Modifier.size(size).clip(shape)) {
+    Box(Modifier.size(size).clip(pictureShape(size))) {
         when {
             // Starred: its own tile instead of the mosaic (SPEC-now-playing-v2 §6)
             summary.starred -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(painterResource(R.drawable.ic_star), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(size * 0.57f))
             }
-            covers.size == 4 -> Column {
-                for (row in 0..1) Row {
-                    for (column in 0..1) {
-                        val track = covers[row * 2 + column]
-                        // A tile without a cover: the plain placeholder tile, not a shrunken cover placeholder
-                        if (track.hasCover) {
-                            Cover(track, RectangleShape, Modifier.size(size / 2))
-                        } else {
-                            Box(Modifier.size(size / 2).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                                Icon(painterResource(R.drawable.ic_album), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(if (size >= 96.dp) 32.dp else 18.dp))
-                            }
+            covers.isNotEmpty() -> CoverMosaic(covers, size)
+            else -> PicturePlaceholder(R.drawable.ic_playlist_play, size)
+        }
+    }
+}
+
+/** The corners of a playlist's or a genre's picture: rounder on a page's header than in a row. */
+fun pictureShape(size: Dp) = RoundedCornerShape(if (size >= 96.dp) 28.dp else 12.dp)
+
+/** Four albums' covers as a 2 × 2 mosaic, else the first one's cover alone (playlists and genres). */
+@Composable
+fun CoverMosaic(covers: List<LibraryTrack>, size: Dp) {
+    if (covers.size == 4) {
+        Column {
+            for (row in 0..1) Row {
+                for (column in 0..1) {
+                    val track = covers[row * 2 + column]
+                    // A tile without a cover: the plain placeholder tile, not a shrunken cover placeholder
+                    if (track.hasCover) {
+                        Cover(track, RectangleShape, Modifier.size(size / 2))
+                    } else {
+                        Box(Modifier.size(size / 2).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                            Icon(painterResource(R.drawable.ic_album), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(if (size >= 96.dp) 32.dp else 18.dp))
                         }
                     }
                 }
             }
-            covers.isNotEmpty() -> Cover(covers.first(), RectangleShape, Modifier.size(size))
-            else -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier.fillMaxSize(0.62f).clip(MaterialShapes.Cookie9Sided.toShape()).background(MaterialTheme.colorScheme.secondaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(R.drawable.ic_playlist_play), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(size * 0.3f))
-                }
-            }
+        }
+    } else {
+        Cover(covers.first(), RectangleShape, Modifier.size(size))
+    }
+}
+
+/** A picture with nothing to show: [icon] in a cookie on the placeholder tile. */
+@Composable
+fun PicturePlaceholder(@DrawableRes icon: Int, size: Dp) {
+    Box(Modifier.size(size).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize(0.62f).clip(MaterialShapes.Cookie9Sided.toShape()).background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(size * 0.3f))
         }
     }
 }

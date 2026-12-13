@@ -65,6 +65,11 @@ class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skip
         if (tracks == null || albums == null) null else Artists.build(tracks, albums)
     }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** The genres (SPEC-genres), made again with the library. */
+    val genres: StateFlow<GenreIndex?> = combine(tracks, albums) { tracks, albums ->
+        if (tracks == null || albums == null) null else Genres.build(tracks, albums)
+    }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
+
     val artistsByKey: StateFlow<Map<String, Artist>> = artists
         .map { list -> list.orEmpty().associateBy { it.key } }
         .flowOn(Dispatchers.Default)
