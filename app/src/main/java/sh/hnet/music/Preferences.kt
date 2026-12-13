@@ -96,6 +96,7 @@ class Preferences(private val context: Context) {
             libraryViews = BackupSettings.LibraryViews(
                 order = prefs[viewOrderKey]?.let { LibraryView.order(it).map(LibraryView::name) }.orEmpty(),
                 opensOn = prefs[startViewKey],
+                hidden = LibraryView.hidden(prefs[hiddenViewsKey]).map(LibraryView::name),
             ),
             playback = BackupSettings.Playback(
                 replayGain = prefs[gainModeKey],
@@ -125,6 +126,9 @@ class Preferences(private val context: Context) {
         backup.sorts.genres?.let { prefs[genreSortKey] = it }
         if (backup.libraryViews.order.isNotEmpty()) prefs[viewOrderKey] = backup.libraryViews.order.joinToString(",")
         backup.libraryViews.opensOn?.let { prefs[startViewKey] = it }
+        if (backup.libraryViews.hidden.isNotEmpty()) prefs[hiddenViewsKey] = backup.libraryViews.hidden.joinToString(",")
+        // As a start view hidden in Settings: Last used, for good
+        if (startViewOf(prefs[startViewKey]) in LibraryView.hidden(prefs[hiddenViewsKey])) prefs[startViewKey] = LAST_USED
         backup.playback.replayGain?.let { prefs[gainModeKey] = it }
         backup.playback.preampDb?.let { prefs[preampKey] = it }
         backup.playback.preventClipping?.let { prefs[preventClippingKey] = it }
@@ -156,19 +160,33 @@ class Preferences(private val context: Context) {
     private val viewOrderKey = stringPreferencesKey("library_view_order")
     private val startViewKey = stringPreferencesKey("library_start_view")
     private val lastViewKey = stringPreferencesKey("library_last_view")
+    private val hiddenViewsKey = stringPreferencesKey("library_hidden_views")
 
     /** The order of the Library's views (SPEC-settings-v2 §4.1). */
     val viewOrder: Flow<List<LibraryView>> = context.settings.data.map { LibraryView.order(it[viewOrderKey]) }
 
-    suspend fun setViewOrder(order: List<LibraryView>) = context.settings.edit { it[viewOrderKey] = LibraryView.save(order) }
+    /** The views the user hid from the Library (GH #11, Settings › Library views); none by default. */
+    val hiddenViews: Flow<Set<LibraryView>> = context.settings.data.map { LibraryView.hidden(it[hiddenViewsKey]) }
 
-    /** The view the Library opens on: one of the five, or null for Last used (§4.2); Albums by default. */
+    /**
+     * The order and the hidden views in one write (a drop on Settings › Library views). A start view that gets
+     * hidden – Albums by default – goes back to Last used (owner's decision).
+     */
+    suspend fun setViewLayout(order: List<LibraryView>, hidden: Set<LibraryView>) = context.settings.edit { prefs ->
+        prefs[viewOrderKey] = LibraryView.save(order)
+        if (hidden.isEmpty()) prefs.remove(hiddenViewsKey) else prefs[hiddenViewsKey] = LibraryView.save(hidden.toList())
+        if (startViewOf(prefs[startViewKey]) in hidden) prefs[startViewKey] = LAST_USED
+    }
+
+    /** The view the Library opens on: one of the five, or null for Last used (§4.2); Albums by default; a hidden one reads as Last used. */
     val startView: Flow<LibraryView?> = context.settings.data.map { prefs ->
-        when (val name = prefs[startViewKey]) {
-            null -> LibraryView.ALBUMS
-            LAST_USED -> null
-            else -> LibraryView.entries.firstOrNull { it.name == name } ?: LibraryView.ALBUMS
-        }
+        startViewOf(prefs[startViewKey])?.takeIf { it !in LibraryView.hidden(prefs[hiddenViewsKey]) }
+    }
+
+    private fun startViewOf(name: String?): LibraryView? = when (name) {
+        null -> LibraryView.ALBUMS
+        LAST_USED -> null
+        else -> LibraryView.entries.firstOrNull { it.name == name } ?: LibraryView.ALBUMS
     }
 
     suspend fun setStartView(view: LibraryView?) = context.settings.edit { it[startViewKey] = view?.name ?: LAST_USED }

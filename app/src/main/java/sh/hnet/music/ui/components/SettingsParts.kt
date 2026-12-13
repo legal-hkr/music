@@ -48,7 +48,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -122,6 +125,8 @@ fun LazySettingsPage(
     title: String,
     onBack: () -> Unit,
     state: LazyListState,
+    /** Drawn behind the list's rows (clipped to the list), e.g. a canvas under some of them. */
+    listBackground: (DrawScope.() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -133,14 +138,20 @@ fun LazySettingsPage(
         )
         LazyColumn(
             state = state,
-            modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp + LocalBottomOverlay.current),
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (listBackground != null) Modifier.clipToBounds().drawBehind(listBackground) else Modifier)
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
+            contentPadding = PaddingValues(start = SETTINGS_PAGE_PADDING, end = SETTINGS_PAGE_PADDING, top = 8.dp, bottom = 24.dp + LocalBottomOverlay.current),
             content = content,
         )
     }
 }
 
 val SETTINGS_GROUP_GAP = 16.dp
+
+/** A settings page's side padding. */
+val SETTINGS_PAGE_PADDING = 16.dp
 val SETTINGS_ROW_GAP = 2.dp
 
 /** A group's header, as [SettingsGroup] draws it, for a group laid out row by row in a lazy list. */
@@ -236,11 +247,19 @@ fun RowIcon(@DrawableRes icon: Int, error: Boolean = false) {
     }
 }
 
-/** The circle of [RowIcon], for content other than one of the app's icons (an equalizer filter's number). */
+/**
+ * The circle of [RowIcon], for content other than one of the app's icons (an equalizer filter's number); [muted]
+ * for something switched off (a hidden Library view).
+ */
 @Composable
-fun RowIconCircle(error: Boolean = false, content: @Composable () -> Unit) {
+fun RowIconCircle(error: Boolean = false, muted: Boolean = false, content: @Composable () -> Unit) {
+    val color = when {
+        error -> MaterialTheme.colorScheme.errorContainer
+        muted -> MaterialTheme.colorScheme.surfaceContainerHighest
+        else -> MaterialTheme.colorScheme.primaryContainer
+    }
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer),
+        Modifier.size(40.dp).clip(CircleShape).background(color),
         contentAlignment = Alignment.Center,
     ) {
         content()

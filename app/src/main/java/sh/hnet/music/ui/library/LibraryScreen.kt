@@ -108,6 +108,14 @@ enum class LibraryView(val label: Int, val icon: Int, val selectedIcon: Int) {
         }
 
         fun save(order: List<LibraryView>): String = order.joinToString(",") { it.name }
+
+        /** The hidden views from their saved names (GH #11); unknown names dropped. */
+        fun hidden(saved: String?): Set<LibraryView> =
+            saved.orEmpty().split(',').mapNotNullTo(LinkedHashSet()) { name -> entries.firstOrNull { it.name == name.trim() } }
+
+        /** The views the Library shows, in [order]: never none – with every one hidden, the first stays. */
+        fun visible(order: List<LibraryView>, hidden: Set<LibraryView>): List<LibraryView> =
+            order.filterNot { it in hidden }.ifEmpty { order.take(1) }
     }
 }
 
@@ -130,7 +138,8 @@ fun LibraryScreen(
     val hasTracks by viewModel.hasTracks.collectAsStateWithLifecycle()
     // Switching views is a step in history: Back returns to the previous view
     val current by viewModel.view.collectAsStateWithLifecycle()
-    val order by viewModel.viewOrder.collectAsStateWithLifecycle()
+    // The shown views only; the switch stays even with one of them (owner: it says what is shown)
+    val order by viewModel.visibleViews.collectAsStateWithLifecycle()
     val albumsGrid = rememberLazyGridState()
     val artistsList = rememberLazyListState()
     val tracksList = rememberLazyListState()

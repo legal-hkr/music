@@ -30,4 +30,14 @@ class LibraryViewOrderTest {
     fun `an order saved before genres keeps itself and gets Genres last`() {
         assertEquals(listOf(TRACKS, ARTISTS, ALBUMS, PLAYLISTS, GENRES), LibraryView.order("TRACKS,ARTISTS,ALBUMS,PLAYLISTS"))
     }
+
+    @Test
+    fun `hidden views are read by name and the shown ones never run out`() {
+        assertEquals(setOf(ARTISTS, GENRES), LibraryView.hidden("ARTISTS,FOLDERS,GENRES,ARTISTS"))
+        assertEquals(emptySet<LibraryView>(), LibraryView.hidden(null))
+        val order = listOf(TRACKS, PLAYLISTS, ALBUMS, ARTISTS, GENRES)
+        assertEquals(listOf(TRACKS, PLAYLISTS), LibraryView.visible(order, setOf(ALBUMS, ARTISTS, GENRES)))
+        // Every one hidden (a hand-edited or damaged store): the first stays
+        assertEquals(listOf(TRACKS), LibraryView.visible(order, order.toSet()))
+    }
 }

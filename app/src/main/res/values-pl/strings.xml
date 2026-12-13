@@ -449,6 +449,10 @@
     <string name="label_opens_on_view">Domyślna karta: %s</string>
     <string name="label_opens_on_last">Domyślna karta: ostatnio używana</string>
     <string name="title_views_order">Kolejność</string>
+    <string name="title_views_hidden">Ukryte</string>
+    <string name="label_views_none_hidden">Brak ukrytych kart</string>
+    <string name="label_hide_view">Ukryj</string>
+    <string name="label_show_view">Pokaż</string>
     <string name="title_opens_on">Domyślna karta</string>
     <string name="label_last_used">Ostatnio używana</string>
     <string name="label_views_preview">Podgląd kart ekranu Biblioteka</string>

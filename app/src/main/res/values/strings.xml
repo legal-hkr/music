@@ -402,6 +402,10 @@
     <string name="label_opens_on_view">Opens on %s</string>
     <string name="label_opens_on_last">Opens on Last used</string>
     <string name="title_views_order">Order</string>
+    <string name="title_views_hidden">Hidden</string>
+    <string name="label_views_none_hidden">No hidden views</string>
+    <string name="label_hide_view">Hide</string>
+    <string name="label_show_view">Show</string>
     <string name="title_opens_on">Opens on</string>
     <string name="label_last_used">Last used</string>
     <string name="label_views_preview">Preview of the Library tabs</string>

@@ -1,6 +1,7 @@
 package sh.hnet.music.ui.library
 
 import android.net.Uri
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.time.LocalDate
@@ -72,8 +73,16 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     }.distinctUntilChanged()
     private val player = app.player
 
-    /** The Library's views in the user's order (Settings › Library views). */
+    /** The Library's views in the user's order (Settings › Library views), hidden ones included. */
     val viewOrder: StateFlow<List<LibraryView>> = app.preferences.viewOrder
+        .stateIn(viewModelScope, SharingStarted.Eagerly, LibraryView.entries)
+
+    /** The views the user hid (GH #11). */
+    val hiddenViews: StateFlow<Set<LibraryView>> = app.preferences.hiddenViews
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    /** The views the Library's switch shows, in the user's order; never none. */
+    val visibleViews: StateFlow<List<LibraryView>> = combine(viewOrder, hiddenViews) { order, hidden -> LibraryView.visible(order, hidden) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, LibraryView.entries)
 
     /**
@@ -90,12 +99,41 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     init {
         viewModelScope.launch {
             val start = app.preferences.startView.first()
-            view.value = start ?: app.preferences.lastView.first() ?: LibraryView.ALBUMS
+            val visible = LibraryView.visible(app.preferences.viewOrder.first(), app.preferences.hiddenViews.first())
+            // The start view (never a hidden one), else the last one used while it is shown, else Albums or the first shown
+            view.value = start ?: app.preferences.lastView.first()?.takeIf { it in visible }
+                ?: LibraryView.ALBUMS.takeIf { it in visible } ?: visible.first()
+            // A view hidden while the Library shows it (or by a restored backup): the first one shown instead, remembered
+            // as the last one used; history forgets it. A view asked for while still hidden (a restore that shows it again)
+            // comes when it is shown
+            visibleViews.collect { shown ->
+                viewHistory = viewHistory.filter { it in shown }
+                val asked = requested?.takeIf { it in shown && SystemClock.elapsedRealtime() - requestedAt < REQUEST_WAIT_MS }
+                requested = null
+                if (asked != null) {
+                    showView(asked)
+                } else if (view.value !in shown) {
+                    val first = shown.first()
+                    view.value = first
+                    app.preferences.setLastView(first)
+                }
+            }
         }
     }
 
+    /** A view asked for while hidden, shown if it is shown within a moment (a restore's settings may still be on their way). */
+    private var requested: LibraryView? = null
+    private var requestedAt = 0L
+
     fun showView(chosen: LibraryView) {
         val current = view.value
+        // Restore from backup asks for Playlists, which the backup may hide – or show again a moment after this call
+        if (chosen !in visibleViews.value) {
+            requested = chosen
+            requestedAt = SystemClock.elapsedRealtime()
+            return
+        }
+        requested = null
         if (chosen == current) return
         if (current != null) viewHistory = viewHistory + current
         view.value = chosen
@@ -111,8 +149,9 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
         return true
     }
 
-    fun setViewOrder(order: List<LibraryView>) {
-        viewModelScope.launch { app.preferences.setViewOrder(order) }
+    /** The order and the hidden views at once (a drop or a TalkBack action on Settings › Library views). */
+    fun setViewLayout(order: List<LibraryView>, hidden: Set<LibraryView>) {
+        viewModelScope.launch { app.preferences.setViewLayout(order, hidden) }
     }
 
     val albumSort: StateFlow<AlbumSort> = app.preferences.albumSort
@@ -337,6 +376,9 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     fun playFrom(tracks: List<LibraryTrack>, index: Int) = player.play(tracks, index)
 
     companion object {
+        /** How long a view asked for while hidden may still come (see showView). */
+        private const val REQUEST_WAIT_MS = 2_000L
+
         fun stateOf(track: LibraryTrack, current: Pair<String?, Boolean>): PlayState = when {
             track.documentUri != current.first -> PlayState.NONE
             current.second -> PlayState.PLAYING

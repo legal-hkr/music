@@ -58,7 +58,12 @@ data class BackupSettings(
 
     /** [opensOn] a view's name or "LAST_USED". */
     @Serializable
-    data class LibraryViews(val order: List<String> = emptyList(), val opensOn: String? = null)
+    data class LibraryViews(
+        val order: List<String> = emptyList(),
+        val opensOn: String? = null,
+        /** The views hidden from the Library (GH #11); absent in backups from before they could be hidden. */
+        val hidden: List<String> = emptyList(),
+    )
 
     @Serializable
     data class Playback(
