@@ -1,0 +1,722 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language the resources resolved to: the lists sort and name their sections in it -->
+    <string name="app_locale">de</string>
+    <string name="app_name">Musik</string>
+
+    <!-- Navigation -->
+    <string name="label_nav_library">Bibliothek</string>
+    <string name="label_nav_search">Suche</string>
+    <string name="label_nav_settings">Einstellungen</string>
+    <plurals name="content_description_settings_scanning">
+        <item quantity="one">Einstellungen, %d Ordner wird gescannt</item>
+        <item quantity="other">Einstellungen, %d Ordner werden gescannt</item>
+    </plurals>
+    <string name="content_description_back">Zurück</string>
+
+    <!-- Library and Search (empty states until S2 and S6) -->
+    <string name="msg_library_filling">Deine Musik erscheint hier, sobald sie eingelesen ist.</string>
+    <string name="msg_search_empty">Gib einen Titel, Künstler, ein Album oder den Namen einer Playlist ein.</string>
+
+    <!-- Settings root -->
+    <string name="title_settings">Einstellungen</string>
+    <string name="title_settings_about">Über die App</string>
+    <string name="label_version_value">Version %s</string>
+    <string name="label_library_summary">%1$s (%2$s)</string>
+    <plurals name="label_folder_count">
+        <item quantity="one">%s Ordner</item>
+        <item quantity="other">%s Ordner</item>
+    </plurals>
+    <plurals name="label_track_count">
+        <item quantity="one">%s Titel</item>
+        <item quantity="other">%s Titel</item>
+    </plurals>
+    <plurals name="label_scanning_folders">
+        <item quantity="one">%d Ordner wird gescannt</item>
+        <item quantity="other">%d Ordner werden gescannt</item>
+    </plurals>
+    <string name="label_no_folders">Noch keine Ordner</string>
+    <string name="label_no_playable_files">Keine abspielbaren Dateien</string>
+    <string name="label_folder_needs_attention">Ein Ordner braucht deine Aufmerksamkeit</string>
+
+    <!-- Settings › Library -->
+    <string name="title_music_folders">Musikordner</string>
+    <string name="label_folder_counts">%1$s (%2$s)</string>
+    <plurals name="label_skipped_count">
+        <item quantity="one">%s übersprungen</item>
+        <item quantity="other">%s übersprungen</item>
+    </plurals>
+    <string name="msg_scan_listing">Musikdateien werden gesucht…</string>
+    <string name="label_scanning_progress">Scannen… %1$s von %2$s Dateien</string>
+    <string name="msg_folder_no_access">Musik kann diesen Ordner nicht mehr lesen.</string>
+    <string name="button_choose_folder_again">Ordner erneut auswählen</string>
+    <string name="button_add_folder">Ordner hinzufügen</string>
+    <string name="msg_folder_already_added"><![CDATA[<b>%s</b> ist bereits in deiner Bibliothek.]]></string>
+    <string name="msg_only_listed_folders">Musik sieht nur die hier aufgeführten Ordner.</string>
+
+    <!-- Folder page -->
+    <string name="title_skipped_not_supported">Nicht unterstützt</string>
+    <string name="title_skipped_drm">Durch DRM geschützt</string>
+    <string name="title_skipped_unreadable">Nicht lesbar</string>
+    <string name="msg_skipped_dsd">Diese DSD-Datei wird nicht unterstützt (zum Beispiel wegen DST-Komprimierung).</string>
+    <string name="msg_skipped_format">Dieses Format wird nicht unterstützt.</string>
+    <string name="msg_skipped_drm">Kopiergeschützte Dateien können nicht abgespielt werden.</string>
+    <string name="msg_skipped_no_decoder">Dieses Format wird auf diesem Smartphone nicht unterstützt.</string>
+    <string name="msg_skipped_damaged">Die Datei ist beschädigt oder unvollständig.</string>
+    <string name="msg_skipped_unreadable">Musik konnte diese Datei nicht öffnen.</string>
+    <string name="msg_no_skipped_files">Alle Dateien in diesem Ordner lassen sich abspielen.</string>
+    <string name="button_show_all">Alle %s anzeigen</string>
+    <string name="button_remove_folder">Ordner entfernen</string>
+    <string name="button_cancel">Abbrechen</string>
+
+    <!-- About -->
+    <string name="msg_copied">Kopiert</string>
+    <string name="msg_about_privacy">Musik hat keinen Internetzugriff. Die App liest nur die Ordner, die du auswählst, und speichert nichts über dich.</string>
+    <!-- Library views (S2) -->
+    <string name="label_view_albums">Alben</string>
+    <string name="label_view_artists">Künstler</string>
+    <string name="label_view_tracks">Titel</string>
+    <string name="content_description_library_view">Bibliotheksansicht</string>
+    <plurals name="label_album_count">
+        <item quantity="one">%s Album</item>
+        <item quantity="other">%s Alben</item>
+    </plurals>
+    <string name="label_sort_album_artist">Albumkünstler</string>
+    <string name="label_sort_title">Titel</string>
+    <string name="label_sort_year">Jahr</string>
+    <string name="label_sort_recently_added">Zuletzt hinzugefügt</string>
+    <string name="content_description_sort">Sortieren nach %s</string>
+    <string name="label_various_artists">Verschiedene Künstler</string>
+    <string name="content_description_album">Album, %1$s, %2$s</string>
+    <string name="label_disc">CD %d</string>
+    <string name="label_duration_hm">%1$d Std. %2$d Min.</string>
+    <string name="label_duration_m">%d Min.</string>
+    <string name="button_play">Abspielen</string>
+    <string name="button_shuffle">Zufällig</string>
+    <string name="menu_play_next">Als Nächstes abspielen</string>
+    <string name="menu_add_to_queue">Zur Warteschlange hinzufügen</string>
+    <string name="menu_go_to_artist">Zum Künstler</string>
+    <string name="menu_go_to_album">Zum Album</string>
+    <string name="msg_plays_next">Wird als Nächstes abgespielt</string>
+    <string name="msg_added_to_queue">Zur Warteschlange hinzugefügt</string>
+    <string name="content_description_more_for">Weitere Optionen für %s</string>
+    <string name="desc_playing">Wird abgespielt</string>
+    <string name="desc_paused">Pausiert</string>
+    <!-- Artists and Tracks (S3) -->
+    <string name="label_sort_artist">Künstler</string>
+    <string name="label_sort_album">Album</string>
+    <plurals name="label_artist_count">
+        <item quantity="one">%s Künstler</item>
+        <item quantity="other">%s Künstler</item>
+    </plurals>
+    <plurals name="label_artist_appears_on">
+        <item quantity="one">Auf %s Album vertreten</item>
+        <item quantity="other">Auf %s Alben vertreten</item>
+    </plurals>
+    <string name="title_artist_albums">Alben</string>
+    <string name="title_artist_appears_on">Vertreten auf</string>
+    <string name="title_artist_tracks">Titel</string>
+    <plurals name="button_show_all_tracks">
+        <item quantity="one">%s Titel anzeigen</item>
+        <item quantity="other">Alle %s Titel anzeigen</item>
+    </plurals>
+    <!-- Player (S4) -->
+    <string name="content_description_now_playing">Aktuelle Wiedergabe, %1$s, %2$s</string>
+    <string name="content_description_play">Abspielen</string>
+    <string name="content_description_pause">Pausieren</string>
+    <string name="content_description_next">Nächster Titel</string>
+    <string name="content_description_previous">Vorheriger Titel</string>
+    <string name="content_description_close_now_playing">Wiedergabeansicht schließen</string>
+    <string name="content_description_track_actions">Titeloptionen</string>
+    <string name="content_description_shuffle">Zufallswiedergabe</string>
+    <string name="content_description_repeat">Wiederholen</string>
+    <string name="desc_on">An</string>
+    <string name="desc_off">Aus</string>
+    <string name="desc_repeat_off">Wiederholen aus</string>
+    <string name="desc_repeat_all">Alle wiederholen</string>
+    <string name="desc_repeat_one">Titel wiederholen</string>
+    <string name="desc_shuffle_on_action">Zufallswiedergabe an</string>
+    <string name="desc_shuffle_off_action">Zufallswiedergabe aus</string>
+    <string name="desc_repeat_off_action">Wiederholen aus</string>
+    <string name="desc_repeat_all_action">Alle wiederholen</string>
+    <string name="desc_repeat_one_action">Titel wiederholen</string>
+    <string name="desc_seek_position">%1$s von %2$s</string>
+    <string name="label_seek_back">10 Sekunden zurück</string>
+    <string name="label_seek_forward">10 Sekunden vor</string>
+    <string name="label_tech_lossless">%1$s %2$s Bit / %3$s kHz</string>
+    <string name="label_tech_lossy">%1$s %2$s kbit/s</string>
+    <string name="label_tech_kbps">%s kbit/s</string>
+    <string name="label_mono">Mono</string>
+    <string name="label_stereo">Stereo</string>
+    <plurals name="label_channels">
+        <item quantity="one">%d Kanal</item>
+        <item quantity="other">%d Kanäle</item>
+    </plurals>
+    <string name="menu_track_details">Titeldetails</string>
+    <string name="title_track_details">Titeldetails</string>
+    <string name="title_details_file">Datei</string>
+    <string name="title_details_format">Format</string>
+    <string name="title_details_tags">Tags</string>
+    <string name="title_details_replaygain">ReplayGain</string>
+    <string name="label_details_folder">Ordner</string>
+    <string name="label_details_path">Pfad</string>
+    <string name="label_details_size">Größe</string>
+    <string name="label_details_modified">Geändert</string>
+    <string name="label_details_codec">Codec</string>
+    <string name="label_details_bitrate">Bitrate</string>
+    <string name="label_details_duration">Dauer</string>
+    <string name="label_details_title">Titel</string>
+    <string name="label_details_artists">Künstler</string>
+    <string name="label_details_album">Album</string>
+    <string name="label_details_album_artists">Albumkünstler</string>
+    <string name="label_details_track">Titelnummer</string>
+    <string name="label_details_disc">CD</string>
+    <string name="label_details_date">Datum</string>
+    <string name="label_details_genres">Genres</string>
+    <string name="label_details_composers">Komponisten</string>
+    <string name="label_details_compilation">Compilation</string>
+    <string name="label_details_track_gain">Titelverstärkung</string>
+    <string name="label_details_track_peak">Titelspitzenpegel</string>
+    <string name="label_details_album_gain">Albumverstärkung</string>
+    <string name="label_details_album_peak">Albumspitzenpegel</string>
+    <string name="label_of">%1$d von %2$d</string>
+    <string name="label_yes">Ja</string>
+    <string name="msg_no_replaygain">Keine Tags</string>
+    <!-- Queue (S5) -->
+    <string name="title_queue">Warteschlange</string>
+    <plurals name="label_queue_remaining">
+        <item quantity="one">Noch %1$d Titel (%2$s)</item>
+        <item quantity="other">Noch %1$d Titel (%2$s)</item>
+    </plurals>
+    <string name="label_queue_none_remaining">Keine weiteren Titel</string>
+    <string name="content_description_reorder">%s verschieben</string>
+    <string name="label_move_up">Nach oben</string>
+    <string name="label_move_down">Nach unten</string>
+    <string name="label_remove_from_queue">Aus Warteschlange entfernen</string>
+    <string name="msg_removed_from_queue"><![CDATA[<b>%s</b> aus der Warteschlange entfernt]]></string>
+    <string name="button_undo">Rückgängig</string>
+    <string name="button_clear_queue">Warteschlange leeren</string>
+    <!-- Search (S6) -->
+    <string name="hint_search">In der Bibliothek suchen</string>
+    <string name="content_description_clear_search">Suche löschen</string>
+    <string name="msg_search_no_results"><![CDATA[Nichts in deiner Bibliothek passt zu <b>%s</b>.]]></string>
+    <plurals name="button_show_all_albums">
+        <item quantity="one">%s Album anzeigen</item>
+        <item quantity="other">Alle %s Alben anzeigen</item>
+    </plurals>
+    <plurals name="button_show_all_artists">
+        <item quantity="one">%s Künstler anzeigen</item>
+        <item quantity="other">Alle %s Künstler anzeigen</item>
+    </plurals>
+    <!-- S7: states, lost access, playback, licenses -->
+    <string name="msg_welcome">Musik spielt die Dateien aus den Ordnern ab, die du auswählst. Die App sieht sonst nichts auf deinem Smartphone und geht nie online.</string>
+    <string name="msg_nothing_playable">Keine Datei in deinen Ordnern lässt sich abspielen.</string>
+    <string name="button_see_skipped_files">Übersprungene Dateien ansehen</string>
+    <string name="msg_folder_lost_access"><![CDATA[Musik kann <b>%s</b> nicht mehr lesen.]]></string>
+    <plurals name="msg_folders_lost_access">
+        <item quantity="one">Musik kann %d deiner Ordner nicht mehr lesen.</item>
+        <item quantity="other">Musik kann %d deiner Ordner nicht mehr lesen.</item>
+    </plurals>
+    <string name="button_fix">Beheben</string>
+    <string name="content_description_settings_attention">Einstellungen, ein Ordner braucht deine Aufmerksamkeit</string>
+    <string name="title_settings_playback">Wiedergabe</string>
+    <string name="label_settings_replaygain_value">ReplayGain: %s</string>
+    <string name="title_replaygain">ReplayGain</string>
+    <string name="label_rg_off">Aus</string>
+    <string name="desc_rg_off">Kein Lautstärkeausgleich</string>
+    <string name="label_rg_track">Titel</string>
+    <string name="desc_rg_track">Jeder Titel gleich laut</string>
+    <string name="label_rg_album">Album</string>
+    <string name="desc_rg_album">Behält die Lautstärkeunterschiede zwischen den Titeln eines Albums bei</string>
+    <string name="label_rg_auto">Automatisch</string>
+    <string name="desc_rg_auto">Wie „Album“ bei Wiedergabe in Reihenfolge, sonst wie „Titel“</string>
+    <string name="title_volume">Lautstärke</string>
+    <string name="label_preamp">Vorverstärkung für Dateien ohne Tags</string>
+    <string name="desc_preamp">Für Dateien ohne ReplayGain-Tags</string>
+    <string name="label_db">%s dB</string>
+    <string name="label_prevent_clipping">Übersteuerung verhindern</string>
+    <string name="desc_prevent_clipping">Senkt die Verstärkung, wo der Spitzenpegel eines Titels übersteuern würde</string>
+    <string name="label_replaygain_applied">ReplayGain: %s dB</string>
+    <string name="label_licenses">Open-Source-Lizenzen</string>
+    <string name="desc_licenses">Open-Source-Komponenten, die Musik verwendet</string>
+    <string name="label_apache_license">Apache License 2.0</string>
+    <string name="button_close">Schließen</string>
+    <!-- Playlists, stage 1 -->
+    <string name="label_view_playlists">Playlists</string>
+    <plurals name="label_playlist_count">
+        <item quantity="one">%s Playlist</item>
+        <item quantity="other">%s Playlists</item>
+    </plurals>
+    <string name="label_playlist_summary">%1$s (%2$s)</string>
+    <string name="label_playlist_no_tracks">Noch keine Titel</string>
+    <plurals name="label_not_available_count">
+        <item quantity="one">%s nicht verfügbar</item>
+        <item quantity="other">%s nicht verfügbar</item>
+    </plurals>
+    <string name="label_sort_recently_changed">Zuletzt geändert</string>
+    <string name="label_sort_name">Name</string>
+    <string name="msg_playlists_empty">Noch keine Playlists.</string>
+    <string name="button_new_playlist">Neue Playlist</string>
+    <string name="button_playlist_create">Erstellen</string>
+    <string name="button_playlist_import">Importieren</string>
+    <string name="menu_play">Abspielen</string>
+    <string name="menu_rename">Umbenennen</string>
+    <string name="menu_delete">Löschen</string>
+    <string name="title_new_playlist">Neue Playlist</string>
+    <string name="label_name">Name</string>
+    <string name="button_create">Erstellen</string>
+    <string name="error_name_empty">Gib einen Namen ein</string>
+    <string name="error_name_taken">Eine Playlist mit diesem Namen gibt es bereits</string>
+    <string name="title_rename_playlist">Playlist umbenennen</string>
+    <string name="button_rename">Umbenennen</string>
+    <string name="msg_renamed">Umbenannt</string>
+    <string name="msg_playlist_deleted"><![CDATA[<b>%s</b> gelöscht]]></string>
+    <!-- Playlists, stage 2 -->
+    <string name="menu_remove_from_playlist">Aus Playlist entfernen</string>
+    <string name="content_description_playlist_actions">Playlist-Optionen</string>
+    <string name="desc_no_tracks_to_play">Keine Titel zum Abspielen</string>
+    <string name="msg_playlist_empty"><![CDATA[Diese Playlist ist leer. Um einen Titel hinzuzufügen, wähle in seinem Menü <b>Zu Playlist hinzufügen</b>.]]></string>
+    <string name="msg_removed_from_playlist"><![CDATA[<b>%1$s</b> aus <b>%2$s</b> entfernt]]></string>
+    <string name="msg_playlist_gone">Diese Playlist wurde gelöscht.</string>
+    <string name="label_not_available">Nicht verfügbar</string>
+    <string name="label_not_available_artist">Nicht verfügbar: %s</string>
+    <string name="desc_not_available">Nicht verfügbar</string>
+    <string name="label_move_to_top">Ganz nach oben</string>
+    <string name="label_move_to_bottom">Ganz nach unten</string>
+    <!-- Playlists, stage 3 -->
+    <string name="menu_add_to_playlist">Zu Playlist hinzufügen</string>
+    <string name="title_add_to_playlist">Zu Playlist hinzufügen</string>
+    <plurals name="label_adding_tracks">
+        <item quantity="one">%1$s (%2$d Titel)</item>
+        <item quantity="other">%1$s (%2$d Titel)</item>
+    </plurals>
+    <string name="label_has_this_track">Enthält diesen Titel</string>
+    <string name="msg_added_to_playlist"><![CDATA[Zu <b>%s</b> hinzugefügt]]></string>
+    <plurals name="msg_added_n_to_playlist">
+        <item quantity="one"><![CDATA[%1$d Titel zu <b>%2$s</b> hinzugefügt]]></item>
+        <item quantity="other"><![CDATA[%1$d Titel zu <b>%2$s</b> hinzugefügt]]></item>
+    </plurals>
+    <string name="msg_added_already_there_one"><![CDATA[Zu <b>%s</b> hinzugefügt – war bereits enthalten]]></string>
+    <plurals name="msg_added_already_there_n">
+        <item quantity="one"><![CDATA[%1$d Titel zu <b>%2$s</b> hinzugefügt – %3$d war bereits enthalten]]></item>
+        <item quantity="other"><![CDATA[%1$d Titel zu <b>%2$s</b> hinzugefügt – %3$d waren bereits enthalten]]></item>
+    </plurals>
+    <string name="msg_track_added_to_new"><![CDATA[<b>%s</b> wird hinzugefügt.]]></string>
+    <plurals name="msg_tracks_added_to_new">
+        <item quantity="one">%d Titel wird hinzugefügt.</item>
+        <item quantity="other">%d Titel werden hinzugefügt.</item>
+    </plurals>
+    <plurals name="msg_playlist_created_with">
+        <item quantity="one"><![CDATA[<b>%1$s</b> mit %2$d Titel erstellt]]></item>
+        <item quantity="other"><![CDATA[<b>%1$s</b> mit %2$d Titeln erstellt]]></item>
+    </plurals>
+    <string name="content_description_add_album_to_playlist">Album zu Playlist hinzufügen</string>
+    <string name="content_description_add_artist_to_playlist">Titel des Künstlers zu Playlist hinzufügen</string>
+    <string name="title_save_as_playlist">Als Playlist speichern</string>
+    <plurals name="msg_save_queue_all">
+        <item quantity="one">Die ganze Warteschlange: %s Titel.</item>
+        <item quantity="other">Die ganze Warteschlange: %s Titel.</item>
+    </plurals>
+    <string name="label_save_to">Speichern in</string>
+    <string name="msg_replace_playlist"><![CDATA[Alle Einträge von <b>%1$s</b> (%2$s) werden durch diese Titel (%3$s) ersetzt.]]></string>
+    <string name="button_save">Speichern</string>
+    <string name="button_replace">Ersetzen</string>
+    <string name="msg_queue_saved"><![CDATA[Warteschlange als <b>%s</b> gespeichert]]></string>
+    <string name="button_view">Ansehen</string>
+    <string name="msg_playlist_replaced"><![CDATA[<b>%s</b> ersetzt]]></string>
+    <!-- Playlists, stage 4 -->
+    <string name="menu_remove_missing">Nicht verfügbare Titel entfernen</string>
+    <plurals name="msg_removed_n">
+        <item quantity="one">%d Titel entfernt</item>
+        <item quantity="other">%d Titel entfernt</item>
+    </plurals>
+    <!-- Playlists, stage 5 -->
+    <string name="menu_export">Exportieren</string>
+    <string name="msg_imported"><![CDATA[<b>%1$s</b> importiert – %2$s]]></string>
+    <string name="msg_imported_missing"><![CDATA[<b>%1$s</b> importiert – %2$s, %3$s]]></string>
+    <string name="error_import_not_playlist"><![CDATA[<b>%s</b> ist keine Playlist, die Musik lesen kann.]]></string>
+    <string name="error_import_unreadable"><![CDATA[Musik konnte <b>%s</b> nicht lesen.]]></string>
+    <string name="error_import_empty"><![CDATA[<b>%s</b> enthält keine Titel.]]></string>
+    <string name="title_export"><![CDATA[<b>%s</b> exportieren]]></string>
+    <string name="button_export">Exportieren</string>
+    <string name="msg_exported"><![CDATA[<b>%s</b> exportiert]]></string>
+    <string name="error_export_write"><![CDATA[Musik konnte <b>%s</b> nicht schreiben.]]></string>
+    <string name="button_show">Anzeigen</string>
+    <string name="button_copy">Kopieren</string>
+    <!-- Playlists, stage 6 -->
+    <plurals name="button_show_all_playlists">
+        <item quantity="one">%s Playlist anzeigen</item>
+        <item quantity="other">Alle %s Playlists anzeigen</item>
+    </plurals>
+    <!-- Now playing v2 -->
+    <string name="content_description_volume">Lautstärke</string>
+    <string name="content_description_mute">Stummschalten</string>
+    <string name="content_description_unmute">Stummschaltung aufheben</string>
+    <string name="desc_volume_percent">%d %%</string>
+    <string name="desc_volume_fixed">Die Lautstärke ist auf diesem Gerät fest eingestellt</string>
+    <string name="content_description_queue">Warteschlange</string>
+    <string name="content_description_replay">Ab dem Anfang der Warteschlange abspielen</string>
+    <string name="desc_end_of_queue">Ende der Warteschlange</string>
+    <!-- Starred -->
+    <string name="label_starred_playlist">Favoriten</string>
+    <string name="menu_star">Zu Favoriten hinzufügen</string>
+    <string name="menu_unstar">Aus Favoriten entfernen</string>
+    <string name="content_description_star">Zu Favoriten hinzufügen</string>
+    <string name="content_description_unstar">Aus Favoriten entfernen</string>
+    <string name="desc_starred">In Favoriten</string>
+    <string name="desc_not_starred">Nicht in Favoriten</string>
+    <string name="msg_unstarred"><![CDATA[<b>%s</b> aus Favoriten entfernt]]></string>
+    <!-- Settings v2: app group, language, reset, About -->
+    <string name="title_settings_group_library">Bibliothek</string>
+    <string name="title_settings_group_sound">Klang</string>
+    <string name="title_settings_group_app">App</string>
+    <string name="title_settings_group_data">Daten</string>
+    <string name="title_settings_language">Sprache</string>
+    <string name="language_system_default">Systemstandard</string>
+    <string name="title_settings_reset">Zurücksetzen</string>
+    <string name="desc_settings_reset_row">Standardeinstellungen wiederherstellen</string>
+    <string name="desc_settings_reset">Alle Einstellungen kehren zu ihren Standardwerten zurück und die App folgt der Systemsprache. Deine Ordner, die Bibliothek, Playlists und Equalizer-Presets bleiben erhalten.</string>
+    <string name="button_restore_defaults">Standards wiederherstellen</string>
+    <string name="title_confirm_restore_defaults">Standards wiederherstellen?</string>
+    <string name="msg_confirm_restore_defaults">Sortierung, Bibliotheksansichten, Wiedergabeeinstellungen, der Equalizer (ausgeschaltet, „Neutral“ auf jedem Gerät), die Bit-perfect-Ausgabe (aus auf jedem Gerät), das Exportformat und „Kurze Dateien überspringen“ werden auf die Standardwerte zurückgesetzt und die App folgt der Systemsprache. Ordner, Bibliothek, Playlists und Equalizer-Presets bleiben, wie sie sind.</string>
+    <string name="button_restore">Wiederherstellen</string>
+    <string name="msg_defaults_restored">Standardeinstellungen wiederhergestellt</string>
+    <string name="title_about_license">Lizenz</string>
+    <string name="msg_license_english_only">Rechtsverbindlich ist nur der englische Originaltext.</string>
+    <string name="title_about_source">Quellcode</string>
+    <string name="msg_no_browser">Keine App zum Öffnen des Links</string>
+    <string name="whats_new_title">Neuerungen</string>
+    <string name="whats_new_badge">Neu</string>
+    <plurals name="whats_new_row_supporting">
+        <item quantity="one">Version %1$s, %2$d Änderung</item>
+        <item quantity="other">Version %1$s, %2$d Änderungen</item>
+    </plurals>
+    <string name="whats_new_updated_snackbar">Aktualisiert auf %1$s</string>
+    <!-- Settings v2: Library views -->
+    <string name="title_library_views">Bibliotheksansichten</string>
+    <string name="label_opens_on_view">Öffnet mit: %s</string>
+    <string name="label_opens_on_last">Öffnet mit: zuletzt verwendet</string>
+    <string name="title_views_order">Reihenfolge</string>
+    <string name="title_views_hidden">Ausgeblendet</string>
+    <string name="label_views_none_hidden">Keine ausgeblendeten Ansichten</string>
+    <string name="label_hide_view">Ausblenden</string>
+    <string name="label_show_view">Einblenden</string>
+    <string name="title_opens_on">Öffnet mit</string>
+    <string name="label_last_used">Zuletzt verwendet</string>
+    <string name="label_views_preview">Vorschau der Bibliothek-Tabs</string>
+    <string name="title_folders">Ordner</string>
+    <!-- Settings v2: scanning and short files -->
+    <string name="title_scanning_group">Scannen</string>
+    <string name="label_scan_now">Jetzt scannen</string>
+    <string name="label_last_scan">Letzter Scan: %s</string>
+    <string name="label_never_scanned">nie</string>
+    <string name="label_scanning_headline">Scannen…</string>
+    <string name="label_scanning_files">%1$s von %2$s Dateien</string>
+    <string name="msg_scan_counting">Dateien werden gezählt…</string>
+    <string name="label_skip_short">Kurze Dateien überspringen</string>
+    <string name="label_skip_off">Aus</string>
+    <string name="label_skip_value">%d s</string>
+    <string name="label_shorter_than">Kürzer als %d s</string>
+    <string name="msg_skip_short_explain">Lässt Töne, Jingles und Sprachnotizen aus deinen Musikordnern weg. Sie werden auf der Seite des jeweiligen Ordners angezeigt.</string>
+    <string name="title_skipped_short">Zu kurz</string>
+    <string name="msg_skipped_short">Kürzer als %1$d s (%2$s)</string>
+    <!-- Settings v2: backup and restore, first-run wizard -->
+    <string name="title_backup_restore">Sichern und wiederherstellen</string>
+    <string name="msg_backup_intro">Eine Sicherung enthält deine Einstellungen, Playlists (einschließlich Favoriten) und Equalizer-Presets.</string>
+    <string name="label_create_backup">Sicherung erstellen</string>
+    <string name="label_last_backup">Letzte Sicherung: %s</string>
+    <string name="label_no_backup">Noch keine Sicherung</string>
+    <string name="label_saving_backup">Wird gespeichert…</string>
+    <string name="label_restore_backup">Aus Sicherung wiederherstellen</string>
+    <string name="desc_restore_backup">Ersetzt deine Einstellungen, Playlists und Equalizer-Presets</string>
+    <string name="msg_backup_no_folders">Der Zugriff auf deine Musikordner kann nicht gesichert werden. Füge deine Ordner nach dem Wiederherstellen auf einem neuen Smartphone erneut hinzu – die Playlists finden ihre Titel nach dem Scan wieder.</string>
+    <string name="msg_backup_saved"><![CDATA[Sicherung als <b>%s</b> gespeichert]]></string>
+    <string name="error_backup_write"><![CDATA[Musik konnte <b>%s</b> nicht schreiben.]]></string>
+    <string name="title_restore_confirm">Einstellungen und Playlists ersetzen?</string>
+    <string name="msg_restore_from"><![CDATA[<b>%1$s</b> – erstellt am %2$s mit Version %3$s. Enthält:]]></string>
+    <string name="msg_restore_settings">deine Einstellungen</string>
+    <string name="msg_restore_playlists">Playlists: %1$d, Titel: %2$d</string>
+    <string name="msg_restore_with_starred">%s, einschließlich Favoriten</string>
+    <string name="msg_restore_replaces">Deine aktuellen Einstellungen und alle deine Playlists (%d) werden ersetzt. Ordner und Bibliothek bleiben, wie sie sind.</string>
+    <string name="msg_restored">Einstellungen und Playlists (%d) wiederhergestellt</string>
+    <string name="error_backup_not_ours"><![CDATA[<b>%s</b> ist keine Sicherung von Musik.]]></string>
+    <string name="error_backup_newer">Diese Sicherung wurde mit einer neueren Version von Musik erstellt. Aktualisiere die App, um sie wiederherzustellen.</string>
+    <string name="error_backup_unreadable"><![CDATA[Musik konnte <b>%s</b> nicht lesen.]]></string>
+    <string name="title_welcome_wizard">Willkommen bei Musik</string>
+    <string name="label_welcome_question">Was möchtest du tun?</string>
+    <string name="label_welcome_add_folder">Musikordner hinzufügen</string>
+    <string name="desc_welcome_add_folder">Wähle den Ordner, aus dem Musik abspielt</string>
+    <string name="label_welcome_restore">Sicherung wiederherstellen</string>
+    <string name="desc_welcome_restore">Hol deine Playlists, Einstellungen und Equalizer-Presets zurück</string>
+    <string name="button_next">Weiter</string>
+    <string name="label_backup_brings_back">Wähle eine in Musik erstellte Sicherung. Sie stellt wieder her:</string>
+    <string name="label_backup_item_settings">Einstellungen</string>
+    <string name="desc_backup_item_settings">Sortierung, Bibliotheksansichten, Wiedergabe</string>
+    <string name="label_backup_item_playlists">Playlists</string>
+    <string name="desc_backup_item_playlists">Einschließlich Favoriten</string>
+    <string name="label_backup_no_folders_title">Der Ordnerzugriff ist nicht in der Sicherung enthalten.</string>
+    <string name="label_backup_no_folders_body">Füge die Ordner erneut hinzu – die Playlists finden ihre Titel nach dem Scan wieder.</string>
+    <string name="button_backup_choose_file">Sicherungsdatei auswählen</string>
+    <string name="button_backup_choose_another">Andere Datei auswählen</string>
+    <string name="button_backup_change">Ändern</string>
+    <string name="label_backup_unnamed_file">unbenannt</string>
+    <string name="label_backup_file_summary">Playlists: %1$d, Titel: %2$d (%3$s)</string>
+    <string name="error_backup_unreadable_title">Datei kann nicht gelesen werden</string>
+    <string name="error_backup_unreadable_body">%1$s konnte nicht geöffnet werden. Wähle eine andere Datei.</string>
+    <string name="error_backup_not_ours_title">Keine Sicherung von Musik</string>
+    <string name="error_backup_not_ours_body">%1$s enthält keine Einstellungen oder Playlists von Musik. Wähle eine Sicherung, die in den Einstellungen erstellt wurde.</string>
+    <string name="error_backup_newer_title">Diese Sicherung kann nicht wiederhergestellt werden</string>
+    <string name="error_backup_newer_body">%1$s stammt aus einer neueren Version von Musik. Aktualisiere die App oder wähle eine andere Datei.</string>
+    <string name="title_playlists_ready">Playlists bereit: %d</string>
+    <string name="msg_playlists_ready">Sie sind vorerst leer. Die Titel kehren zurück, sobald die Ordner mit deiner Musik hinzugefügt sind.</string>
+    <string name="msg_no_folders">Noch keine Musikordner.</string>
+    <string name="menu_reorder">Reihenfolge ändern</string>
+    <string name="title_reorder">Reihenfolge ändern</string>
+    <string name="content_description_cancel_reorder">Änderungen verwerfen</string>
+    <string name="button_done">Fertig</string>
+    <string name="label_filter_all_artists">Alle Künstler</string>
+    <string name="label_queue_repeat_one">Dieser Titel wird wiederholt</string>
+    <string name="label_sort_most_played">Meistgespielt</string>
+    <string name="label_count_with_length">%1$s (%2$s)</string>
+    <string name="label_artist_with_year">%1$s (%2$s)</string>
+    <string name="msg_queue_cleared">Warteschlange geleert</string>
+    <string name="msg_folder_removed"><![CDATA[Ordner <b>%s</b> entfernt]]></string>
+    <!-- DSD -->
+    <string name="label_tech_dsd">%1$s %2$s MHz</string>
+    <string name="title_dsd">DSD</string>
+    <string name="label_dsd_pcm_rate">PCM-Abtastrate</string>
+    <string name="msg_dsd_pcm_rate">DSD-Dateien werden zur Wiedergabe in PCM umgewandelt. Die höhere Rate bewahrt mehr vom Bereich über 20 kHz und fordert das Smartphone stärker. Sie gilt ab dem nächsten Titel.</string>
+    <string name="label_khz">%s kHz</string>
+    <!-- Equalizer (SPEC-equalizer) -->
+    <string name="title_equalizer">Equalizer</string>
+    <string name="label_eq_off">Aus</string>
+    <string name="label_eq_modified">%s (geändert)</string>
+    <string name="label_eq_unsaved">Nicht gespeicherte Einstellungen</string>
+    <string name="label_use_equalizer">Equalizer verwenden</string>
+    <string name="title_preset_group">Preset</string>
+    <string name="title_presets">Presets</string>
+    <string name="desc_builtin">Integriert</string>
+    <string name="desc_own_preset">Eigenes</string>
+    <string name="desc_modified">Geändert</string>
+    <string name="label_eq_preamp">Vorverstärkung</string>
+    <string name="title_filters">Filter (%d)</string>
+    <string name="label_filter_type_peak">Peak</string>
+    <string name="label_filter_type_low_shelf">Low Shelf</string>
+    <string name="label_filter_type_high_shelf">High Shelf</string>
+    <string name="content_description_filter_type">Typ</string>
+    <string name="label_filter_row">%1$s: %2$s Hz</string>
+    <string name="desc_filter_row">Verstärkung %1$s dB, Q %2$s</string>
+    <string name="title_filter">Filter %d</string>
+    <string name="label_frequency">Frequenz</string>
+    <string name="label_gain">Verstärkung</string>
+    <string name="label_q">Q</string>
+    <string name="unit_hz">Hz</string>
+    <string name="unit_db">dB</string>
+    <string name="error_frequency_range">Gib 20 bis 20.000 Hz ein</string>
+    <string name="error_gain_range">Gib −20 bis 20 dB ein</string>
+    <string name="error_q_range">Gib 0,10 bis 10,00 ein</string>
+    <string name="content_description_decrease">Verringern: %s</string>
+    <string name="content_description_increase">Erhöhen: %s</string>
+    <string name="button_add_filter">Filter hinzufügen</string>
+    <string name="desc_filter_limit">Höchstens 20 Filter</string>
+    <string name="button_sort_by_frequency">Nach Frequenz sortieren</string>
+    <string name="msg_sorted_by_frequency">Nach Frequenz sortiert</string>
+    <string name="button_remove_filter">Filter entfernen</string>
+    <string name="msg_removed_filter">Filter %1$d entfernt (%2$s: %3$s Hz)</string>
+    <string name="msg_clipping">Die Kurve erreicht bis zu %s dB, daher können laute Passagen verzerren.</string>
+    <string name="button_set_preamp">Vorverstärkung auf %s dB setzen</string>
+    <string name="label_curve_off">Aus</string>
+    <plurals name="desc_curve">
+        <item quantity="one">Frequenzgang: %1$d Filter, Spitze %2$s dB</item>
+        <item quantity="other">Frequenzgang: %1$d Filter, Spitze %2$s dB</item>
+    </plurals>
+    <plurals name="desc_filter_count">
+        <item quantity="one">%d Filter</item>
+        <item quantity="other">%d Filter</item>
+    </plurals>
+    <string name="label_flat">Neutral</string>
+    <string name="msg_changes_discarded">Änderungen verworfen</string>
+    <string name="title_your_presets">Eigene</string>
+    <string name="title_builtin_presets">Integriert</string>
+    <string name="label_new_preset">Neues Preset</string>
+    <string name="button_save_as_new">Als neu speichern</string>
+    <string name="button_discard_changes">Änderungen verwerfen</string>
+    <string name="title_new_preset">Neues Preset</string>
+    <string name="title_save_as_new_preset">Als neues Preset speichern</string>
+    <string name="title_rename_preset">Preset umbenennen</string>
+    <plurals name="msg_saves_current">
+        <item quantity="one">Speichert die aktuellen Werte: Vorverstärkung und %d Filter.</item>
+        <item quantity="other">Speichert die aktuellen Werte: Vorverstärkung und %d Filter.</item>
+    </plurals>
+    <string name="msg_saves_empty">Beginnt leer: keine Filter, Vorverstärkung bei 0 dB.</string>
+    <string name="title_start_from">Ausgangspunkt</string>
+    <string name="label_current_values">Aktuelle Werte</string>
+    <string name="label_empty_flat">Leer (Neutral)</string>
+    <string name="error_preset_name_taken">Ein Preset mit diesem Namen gibt es bereits</string>
+    <string name="msg_restore_equalizer">den Equalizer</string>
+    <string name="msg_restore_equalizer_presets">den Equalizer, eigene Presets: %d</string>
+    <string name="msg_restore_replaces_equalizer">Deine aktuellen Einstellungen, alle deine Playlists (%d) und deine Equalizer-Presets werden ersetzt. Ordner und Bibliothek bleiben, wie sie sind.</string>
+    <string name="desc_backup_item_equalizer">Seine Werte und deine eigenen Presets</string>
+    <string name="label_import_preset">Aus Datei importieren</string>
+    <string name="desc_import_preset">Equalizer APO (AutoEq)</string>
+    <string name="msg_preset_imported"><![CDATA[<b>%1$s</b> importiert (%2$s)]]></string>
+    <string name="msg_import_left_out_type">%1$s; ausgelassen, Typ nicht unterstützt: %2$d</string>
+    <string name="msg_import_left_out_limit">%1$s; ausgelassen, mehr als 20: %2$d</string>
+    <string name="error_import_not_preset"><![CDATA[<b>%s</b> ist kein Equalizer-Preset, das Musik lesen kann.]]></string>
+    <!-- Output (bit-perfect B0) -->
+    <string name="title_output">Ausgabe</string>
+    <string name="label_usb_audio">USB-Audio</string>
+    <string name="label_output_speaker">Smartphone-Lautsprecher</string>
+    <string name="label_output_wired">Kabelgebundene Kopfhörer</string>
+    <string name="label_output_bluetooth">Bluetooth-Gerät</string>
+    <string name="label_output_other">Andere Ausgabe</string>
+    <string name="title_bit_perfect_formats">Bit-perfect</string>
+    <string name="msg_no_bit_perfect">Das System bietet für dieses Gerät keine Bit-perfect-Ausgabe.</string>
+    <string name="label_bits_float">%s Bit Float</string>
+    <string name="label_other_encoding">Anderes Format</string>
+    <string name="label_format_channels">%1$s (%2$s)</string>
+    <string name="label_rates_khz">%s kHz</string>
+    <!-- Output and devices (SPEC-output) -->
+    <string name="title_playing_on">Wiedergabe auf</string>
+    <string name="title_your_devices">Deine Geräte</string>
+    <string name="button_switch_output">Ausgabe wechseln</string>
+    <string name="msg_output_note">Musik merkt sich jedes Gerät, auf dem du abspielst. Jedes kann ein eigenes Equalizer-Preset haben.</string>
+    <string name="label_kind_usb">USB</string>
+    <string name="label_kind_bluetooth">Bluetooth</string>
+    <string name="state_connected">Verbunden</string>
+    <string name="state_connected_lower">verbunden</string>
+    <string name="state_not_connected">Nicht verbunden</string>
+    <string name="state_not_connected_lower">nicht verbunden</string>
+    <string name="state_available">Verfügbar</string>
+    <string name="state_playing_now">Spielt gerade</string>
+    <string name="state_playing_now_lower">spielt gerade</string>
+    <string name="desc_kind_state">%1$s, %2$s</string>
+    <string name="label_stream_format">%1$s, %2$s kHz</string>
+    <string name="desc_bit_perfect_stream">USB, Bit-perfect: %s</string>
+    <string name="desc_usb_bit_perfect_on">USB, Bit-perfect an</string>
+    <string name="desc_through_mixer">USB, über den Systemmixer</string>
+    <string name="desc_not_supported_bit_perfect">%s wird im Bit-perfect-Modus nicht unterstützt</string>
+    <string name="desc_rate_not_supported_bit_perfect">Dieses Format mit %s kHz wird im Bit-perfect-Modus nicht unterstützt</string>
+    <string name="desc_equalizer_preset">Equalizer: %s</string>
+    <string name="desc_equalizer_off">Equalizer aus</string>
+    <string name="label_output_bit_perfect">%s (Bit-perfect)</string>
+    <string name="msg_bit_perfect_device">Jede Datei geht unverändert und mit ihrer eigenen Abtastrate an dieses Gerät. Equalizer, ReplayGain und Systemlautstärke werden umgangen – stell die Lautstärke also am Gerät ein.</string>
+    <string name="title_now">Jetzt</string>
+    <string name="desc_eq_not_applied_bit_perfect">Umgangen, solange Bit-perfect an ist</string>
+    <string name="desc_eq_set_on_page">Auf der Equalizer-Seite festgelegt</string>
+    <string name="msg_other_formats_mixer">Dateien in anderen Formaten laufen über den Systemmixer.</string>
+    <string name="msg_connect_for_formats">Verbinde %s, um die Formate zu sehen, die es bit-perfect abspielt.</string>
+    <string name="msg_bit_perfect_needs_usb">Die Bit-perfect-Ausgabe erfordert ein USB-Audiogerät.</string>
+    <string name="button_forget_device">Gerät vergessen</string>
+    <string name="msg_forgot_device"><![CDATA[<b>%s</b> vergessen]]></string>
+    <string name="label_applies_to">Gilt für</string>
+    <string name="msg_applies_to">Geräte, die %s verwenden. Wenn du ein Gerät auswählst, wird sein aktuelles Preset ersetzt.</string>
+    <plurals name="desc_applies_more">
+        <item quantity="one">%1$s und %2$d weiteres</item>
+        <item quantity="other">%1$s und %2$d weitere</item>
+    </plurals>
+    <string name="label_other_devices">Andere Geräte</string>
+    <string name="label_other_devices_lower">andere Geräte</string>
+    <string name="desc_other_devices">Neue und nicht ausgewählte Geräte. Jetzt: %s</string>
+    <string name="desc_now_preset">Jetzt: %s</string>
+    <string name="desc_bit_perfect_not_heard">Bit-perfect an: nicht hörbar</string>
+    <string name="desc_not_used">Nicht verwendet</string>
+    <string name="desc_for_device">Für %s</string>
+    <plurals name="label_bit_count">
+        <item quantity="one">%d Bit</item>
+        <item quantity="other">%d Bit</item>
+    </plurals>
+    <string name="label_bit_perfect_output">Bit-perfect-Ausgabe</string>
+    <string name="desc_bit_perfect_on">Bit-perfect an</string>
+    <string name="label_bit_perfect">Bit-perfect</string>
+    <string name="content_description_output">Ausgabe: %1$s</string>
+
+    <!-- Output details on now playing (SPEC-output-and-grid §A4–§A6) -->
+    <string name="title_step_file">Datei</string>
+    <string name="title_step_in_music">In Musik</string>
+    <string name="title_step_to_device">Zum Gerät</string>
+    <string name="label_stage_volume">Lautstärke</string>
+    <string name="label_skipped_bit_perfect">Umgangen (Bit-perfect)</string>
+    <string name="label_gain_album">%1$s dB (Album)</string>
+    <string name="label_gain_track">%1$s dB (Titel)</string>
+    <string name="label_gain_no_tags">%1$s dB (keine Tags)</string>
+    <string name="label_no_gain_tags">Keine Tags in der Datei</string>
+    <string name="label_dsd_as_dop">Als DoP gesendet</string>
+    <string name="label_dsd_to_pcm">In PCM umgewandelt: %1$s kHz</string>
+    <string name="label_dsd_to_pcm_boost">In PCM umgewandelt: %1$s kHz, +6 dB</string>
+    <string name="label_volume_system">Systemlautstärke</string>
+    <string name="label_volume_device">Am Gerät eingestellt</string>
+    <string name="label_kind_wired">Kabelgebunden</string>
+    <string name="desc_path_mixer">%1$s, Systemmixer: 32 Bit Float, %2$s kHz</string>
+    <string name="desc_path_mixer_plain">Systemmixer: 32 Bit Float, %1$s kHz</string>
+    <string name="desc_path_dop">USB, DoP: %1$s in %2$s kHz, %3$s</string>
+    <string name="msg_why_not_bit_perfect">Dieses Gerät unterstützt %1$s, %2$s kHz nicht im Bit-perfect-Modus, daher läuft die Datei über den Systemmixer.</string>
+    <string name="msg_why_not_dop">DoP braucht %1$s kHz im Bit-perfect-Modus, was dieses Gerät nicht unterstützt, daher wird DSD in PCM umgewandelt.</string>
+    <string name="msg_why_depth">Der Bit-perfect-Modus von Musik umfasst nur 16- und 24-Bit-Dateien, daher läuft diese Datei über den Systemmixer.</string>
+    <string name="msg_why_channels">Der Bit-perfect-Modus von Musik umfasst nur Mono- und Stereodateien, daher läuft diese Datei über den Systemmixer.</string>
+    <string name="msg_system_may_convert">Das System kann den Ton für dieses Gerät noch weiter umwandeln.</string>
+    <string name="label_bit_perfect_playing">Bit-perfect-Wiedergabe</string>
+    <string name="label_eq_bypassed">%s (umgangen: Bit-perfect)</string>
+    <string name="label_curve_not_applied">Nicht angewendet</string>
+    <string name="msg_eq_bitperfect">Die Bit-perfect-Ausgabe ist an, daher ist der Equalizer nicht zu hören. Alles hier bleibt so eingestellt.</string>
+    <string name="label_dsd_boost">DSD so laut wie PCM abspielen</string>
+    <string name="desc_dsd_boost">Fügt 6 dB hinzu, wenn DSD in PCM umgewandelt wird</string>
+    <string name="msg_dsd_native">Bei aktiver Bit-perfect-Ausgabe geht DSD unverändert (DoP) an den DAC, wenn das Gerät die nötige Abtastrate unterstützt. Diese Einstellungen werden dann umgangen.</string>
+    <string name="title_play_counts">Wiedergabezähler</string>
+    <string name="label_count_plays">Wiedergaben zählen</string>
+    <string name="desc_count_plays">Eine Wiedergabe zählt, wenn mindestens die Hälfte des Titels gelaufen ist</string>
+    <string name="msg_play_counts">Die Sortierung „Meistgespielt“ und die meistgespielten Titel jedes Künstlers beruhen auf diesen Zählern. Wenn du das Zählen ausschaltest, bleiben die bisherigen Zähler erhalten; zurücksetzen kannst du sie unter Einstellungen › Zurücksetzen.</string>
+    <string name="desc_reset_play_counts">Der Wiedergabezähler jedes Titels wird auf null gesetzt. Bibliothek und Playlists bleiben, wie sie sind.</string>
+    <string name="button_reset_play_counts">Wiedergabezähler zurücksetzen</string>
+    <string name="msg_play_counts_reset">Wiedergabezähler zurückgesetzt</string>
+    <!-- Widgets (SPEC-widgets) -->
+    <string name="label_widget_now_playing">Aktuelle Wiedergabe</string>
+    <string name="label_widget_now_playing_wide">Aktuelle Wiedergabe, breit</string>
+    <string name="desc_widget_now_playing">Der aktuelle Titel mit Wiedergabesteuerung</string>
+    <string name="label_widget_nothing_playing">Keine Wiedergabe</string>
+    <string name="desc_widget_tap_to_open">Tippen, um Musik zu öffnen</string>
+    <string name="content_description_widget_now_playing">%1$s, %2$s. Öffnet die aktuelle Wiedergabe</string>
+    <string name="label_widget_playlist">Playlist</string>
+    <string name="label_widget_playlist_wide">Playlist, breit</string>
+    <string name="desc_widget_playlist">Eine Playlist vom Startbildschirm aus abspielen</string>
+    <!-- In the launcher's list of widgets only: a sample second line for the wide Playlist widget's preview -->
+    <string name="label_widget_preview_playlist_length">12 Titel (48 Min.)</string>
+    <string name="label_widget_playlist_deleted">Playlist gelöscht</string>
+    <string name="desc_widget_choose_another">Tippen, um eine andere auszuwählen</string>
+    <string name="title_playlist_widget">Playlist-Widget</string>
+    <string name="label_widget_deleted_short">Gelöscht</string>
+    <string name="button_add_widget">Widget hinzufügen</string>
+    <string name="content_description_widget_play_playlist">%s abspielen</string>
+    <string name="content_description_widget_shuffle_playlist">%s zufällig abspielen</string>
+    <string name="content_description_widget_playlist">%1$s, %2$s. Öffnet die Playlist</string>
+    <string name="label_widget_most_played">Meistgespielte Alben</string>
+    <string name="desc_widget_most_played">Cover deiner meistgespielten Alben</string>
+    <string name="content_description_widget_most_played">Meistgespielte Alben: %s</string>
+    <string name="content_description_widget_no_albums">Meistgespielte Alben. Öffnet Musik</string>
+    <!-- A track the player couldn't play and skipped (or stopped at); %1$s the track's title, %2$s the format's name (ALAC, MP2) -->
+    <string name="error_play_no_decoder"><![CDATA[<b>%1$s</b> konnte nicht abgespielt werden: %2$s wird auf diesem Smartphone nicht unterstützt.]]></string>
+    <string name="error_play_no_decoder_unknown"><![CDATA[<b>%1$s</b> konnte nicht abgespielt werden: Das Format wird auf diesem Smartphone nicht unterstützt.]]></string>
+    <string name="error_play_missing"><![CDATA[<b>%1$s</b> konnte nicht abgespielt werden: Die Datei existiert nicht mehr.]]></string>
+    <string name="error_play_no_access"><![CDATA[<b>%1$s</b> konnte nicht abgespielt werden: Musik kann den Ordner nicht mehr lesen.]]></string>
+    <string name="error_play_damaged"><![CDATA[<b>%1$s</b> konnte nicht abgespielt werden: Die Datei ist beschädigt oder unvollständig.]]></string>
+    <string name="error_play_output"><![CDATA[<b>%1$s</b> konnte nicht abgespielt werden: Die Audioausgabe reagiert nicht.]]></string>
+    <string name="error_play_failed"><![CDATA[<b>%1$s</b> konnte nicht abgespielt werden.]]></string>
+    <string name="error_play_nothing">Kein Titel in der Warteschlange konnte abgespielt werden.</string>
+    <!-- Genres (SPEC-genres, GH #7) -->
+    <string name="label_view_genres">Genres</string>
+    <plurals name="label_genre_count">
+        <item quantity="one">%s Genre</item>
+        <item quantity="other">%s Genres</item>
+    </plurals>
+    <string name="label_sort_track_count">Anzahl der Titel</string>
+    <string name="label_no_genre">Ohne Genre</string>
+    <string name="title_genre_also_on">Auch vertreten auf</string>
+    <string name="label_album_tracks_of_total">%1$s von %2$s Titeln</string>
+    <string name="menu_shuffle">Zufällig</string>
+    <string name="msg_no_genres">Kein Titel hat ein Genre-Tag.</string>
+    <string name="content_description_add_genre_to_playlist">Titel des Genres zu Playlist hinzufügen</string>
+    <plurals name="button_show_all_genres">
+        <item quantity="one">%s Genre anzeigen</item>
+        <item quantity="other">Alle %s Genres anzeigen</item>
+    </plurals>
+</resources>

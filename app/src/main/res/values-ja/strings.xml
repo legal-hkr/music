@@ -1,0 +1,690 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language the resources resolved to: the lists sort and name their sections in it -->
+    <string name="app_locale">ja</string>
+    <string name="app_name">ミュージック</string>
+
+    <!-- Navigation -->
+    <string name="label_nav_library">ライブラリ</string>
+    <string name="label_nav_search">検索</string>
+    <string name="label_nav_settings">設定</string>
+    <plurals name="content_description_settings_scanning">
+        <item quantity="other">設定、%d 個のフォルダをスキャン中</item>
+    </plurals>
+    <string name="content_description_back">戻る</string>
+
+    <!-- Library and Search (empty states until S2 and S6) -->
+    <string name="msg_library_filling">読み込まれた音楽がここに表示されます。</string>
+    <string name="msg_search_empty">曲名、アーティスト、アルバム、プレイリスト名を入力してください。</string>
+
+    <!-- Settings root -->
+    <string name="title_settings">設定</string>
+    <string name="title_settings_about">アプリについて</string>
+    <string name="label_version_value">バージョン %s</string>
+    <string name="label_library_summary">%1$s（%2$s）</string>
+    <plurals name="label_folder_count">
+        <item quantity="other">%s 個のフォルダ</item>
+    </plurals>
+    <plurals name="label_track_count">
+        <item quantity="other">%s 曲</item>
+    </plurals>
+    <plurals name="label_scanning_folders">
+        <item quantity="other">%d 個のフォルダをスキャン中</item>
+    </plurals>
+    <string name="label_no_folders">フォルダがありません</string>
+    <string name="label_no_playable_files">再生できるファイルがありません</string>
+    <string name="label_folder_needs_attention">確認が必要なフォルダがあります</string>
+
+    <!-- Settings › Library -->
+    <string name="title_music_folders">音楽フォルダ</string>
+    <string name="label_folder_counts">%1$s（%2$s）</string>
+    <plurals name="label_skipped_count">
+        <item quantity="other">%s 件スキップ</item>
+    </plurals>
+    <string name="msg_scan_listing">音楽ファイルを探しています…</string>
+    <string name="label_scanning_progress">スキャン中… %1$s / %2$s ファイル</string>
+    <string name="msg_folder_no_access">このフォルダを読み取れなくなりました。</string>
+    <string name="button_choose_folder_again">フォルダを選び直す</string>
+    <string name="button_add_folder">フォルダを追加</string>
+    <string name="msg_folder_already_added"><![CDATA[<b>%s</b> はすでにライブラリにあります。]]></string>
+    <string name="msg_only_listed_folders">このアプリが参照するのは、ここに表示されているフォルダだけです。</string>
+
+    <!-- Folder page -->
+    <string name="title_skipped_not_supported">非対応</string>
+    <string name="title_skipped_drm">DRM で保護</string>
+    <string name="title_skipped_unreadable">読み取れないファイル</string>
+    <string name="msg_skipped_dsd">この DSD ファイルには対応していません（DST 圧縮など）。</string>
+    <string name="msg_skipped_format">この形式には対応していません。</string>
+    <string name="msg_skipped_drm">コピー防止されたファイルは再生できません。</string>
+    <string name="msg_skipped_no_decoder">この形式はこのスマートフォンでは再生できません。</string>
+    <string name="msg_skipped_damaged">ファイルが破損しているか、不完全です。</string>
+    <string name="msg_skipped_unreadable">このファイルを開けませんでした。</string>
+    <string name="msg_no_skipped_files">このフォルダのファイルはすべて再生できます。</string>
+    <string name="button_show_all">すべて表示（%s）</string>
+    <string name="button_remove_folder">フォルダを削除</string>
+    <string name="button_cancel">キャンセル</string>
+
+    <!-- About -->
+    <string name="msg_copied">コピーしました</string>
+    <string name="msg_about_privacy">このアプリはインターネットに接続しません。選択したフォルダだけを読み取り、あなたに関する情報は一切保存しません。</string>
+    <!-- Library views (S2) -->
+    <string name="label_view_albums">アルバム</string>
+    <string name="label_view_artists">アーティスト</string>
+    <string name="label_view_tracks">曲</string>
+    <string name="content_description_library_view">ライブラリの表示</string>
+    <plurals name="label_album_count">
+        <item quantity="other">%s 枚のアルバム</item>
+    </plurals>
+    <string name="label_sort_album_artist">アルバムアーティスト</string>
+    <string name="label_sort_title">タイトル</string>
+    <string name="label_sort_year">年</string>
+    <string name="label_sort_recently_added">最近追加した項目</string>
+    <string name="content_description_sort">並べ替え: %s</string>
+    <string name="label_various_artists">複数のアーティスト</string>
+    <string name="content_description_album">アルバム、%1$s、%2$s</string>
+    <string name="label_disc">ディスク %d</string>
+    <string name="label_duration_hm">%1$d 時間 %2$d 分</string>
+    <string name="label_duration_m">%d 分</string>
+    <string name="button_play">再生</string>
+    <string name="button_shuffle">シャッフル</string>
+    <string name="menu_play_next">次に再生</string>
+    <string name="menu_add_to_queue">キューに追加</string>
+    <string name="menu_go_to_artist">アーティストへ移動</string>
+    <string name="menu_go_to_album">アルバムへ移動</string>
+    <string name="msg_plays_next">次に再生します</string>
+    <string name="msg_added_to_queue">キューに追加しました</string>
+    <string name="content_description_more_for">%s のその他のオプション</string>
+    <string name="desc_playing">再生中</string>
+    <string name="desc_paused">一時停止中</string>
+    <!-- Artists and Tracks (S3) -->
+    <string name="label_sort_artist">アーティスト</string>
+    <string name="label_sort_album">アルバム</string>
+    <plurals name="label_artist_count">
+        <item quantity="other">%s 人のアーティスト</item>
+    </plurals>
+    <plurals name="label_artist_appears_on">
+        <item quantity="other">%s 枚のアルバムに参加</item>
+    </plurals>
+    <string name="title_artist_albums">アルバム</string>
+    <string name="title_artist_appears_on">参加アルバム</string>
+    <string name="title_artist_tracks">曲</string>
+    <plurals name="button_show_all_tracks">
+        <item quantity="other">%s 曲をすべて表示</item>
+    </plurals>
+    <!-- Player (S4) -->
+    <string name="content_description_now_playing">再生中、%1$s、%2$s</string>
+    <string name="content_description_play">再生</string>
+    <string name="content_description_pause">一時停止</string>
+    <string name="content_description_next">次の曲</string>
+    <string name="content_description_previous">前の曲</string>
+    <string name="content_description_close_now_playing">再生画面を閉じる</string>
+    <string name="content_description_track_actions">曲のオプション</string>
+    <string name="content_description_shuffle">シャッフル</string>
+    <string name="content_description_repeat">リピート</string>
+    <string name="desc_on">オン</string>
+    <string name="desc_off">オフ</string>
+    <string name="desc_repeat_off">リピート オフ</string>
+    <string name="desc_repeat_all">全曲リピート</string>
+    <string name="desc_repeat_one">1 曲リピート</string>
+    <string name="desc_shuffle_on_action">シャッフルをオン</string>
+    <string name="desc_shuffle_off_action">シャッフルをオフ</string>
+    <string name="desc_repeat_off_action">リピートをオフ</string>
+    <string name="desc_repeat_all_action">全曲リピート</string>
+    <string name="desc_repeat_one_action">1 曲リピート</string>
+    <string name="desc_seek_position">%1$s / %2$s</string>
+    <string name="label_seek_back">10 秒戻る</string>
+    <string name="label_seek_forward">10 秒進む</string>
+    <string name="label_tech_lossless">%1$s %2$s bit / %3$s kHz</string>
+    <string name="label_tech_lossy">%1$s %2$s kbps</string>
+    <string name="label_tech_kbps">%s kbps</string>
+    <string name="label_mono">モノラル</string>
+    <string name="label_stereo">ステレオ</string>
+    <plurals name="label_channels">
+        <item quantity="other">%d チャンネル</item>
+    </plurals>
+    <string name="menu_track_details">曲の詳細</string>
+    <string name="title_track_details">曲の詳細</string>
+    <string name="title_details_file">ファイル</string>
+    <string name="title_details_format">フォーマット</string>
+    <string name="title_details_tags">タグ</string>
+    <string name="title_details_replaygain">ReplayGain</string>
+    <string name="label_details_folder">フォルダ</string>
+    <string name="label_details_path">パス</string>
+    <string name="label_details_size">サイズ</string>
+    <string name="label_details_modified">更新日時</string>
+    <string name="label_details_codec">コーデック</string>
+    <string name="label_details_bitrate">ビットレート</string>
+    <string name="label_details_duration">再生時間</string>
+    <string name="label_details_title">タイトル</string>
+    <string name="label_details_artists">アーティスト</string>
+    <string name="label_details_album">アルバム</string>
+    <string name="label_details_album_artists">アルバムアーティスト</string>
+    <string name="label_details_track">トラック番号</string>
+    <string name="label_details_disc">ディスク</string>
+    <string name="label_details_date">日付</string>
+    <string name="label_details_genres">ジャンル</string>
+    <string name="label_details_composers">作曲者</string>
+    <string name="label_details_compilation">コンピレーション</string>
+    <string name="label_details_track_gain">トラックゲイン</string>
+    <string name="label_details_track_peak">トラックピーク</string>
+    <string name="label_details_album_gain">アルバムゲイン</string>
+    <string name="label_details_album_peak">アルバムピーク</string>
+    <string name="label_of">%1$d / %2$d</string>
+    <string name="label_yes">はい</string>
+    <string name="msg_no_replaygain">タグなし</string>
+    <!-- Queue (S5) -->
+    <string name="title_queue">キュー</string>
+    <plurals name="label_queue_remaining">
+        <item quantity="other">残り %1$d 曲（%2$s）</item>
+    </plurals>
+    <string name="label_queue_none_remaining">残りの曲はありません</string>
+    <string name="content_description_reorder">%s を並べ替え</string>
+    <string name="label_move_up">上へ移動</string>
+    <string name="label_move_down">下へ移動</string>
+    <string name="label_remove_from_queue">キューから削除</string>
+    <string name="msg_removed_from_queue"><![CDATA[<b>%s</b> をキューから削除しました]]></string>
+    <string name="button_undo">元に戻す</string>
+    <string name="button_clear_queue">キューをクリア</string>
+    <!-- Search (S6) -->
+    <string name="hint_search">ライブラリを検索</string>
+    <string name="content_description_clear_search">検索をクリア</string>
+    <string name="msg_search_no_results"><![CDATA[ライブラリに <b>%s</b> と一致するものはありません。]]></string>
+    <plurals name="button_show_all_albums">
+        <item quantity="other">%s 枚のアルバムをすべて表示</item>
+    </plurals>
+    <plurals name="button_show_all_artists">
+        <item quantity="other">%s 人のアーティストをすべて表示</item>
+    </plurals>
+    <!-- S7: states, lost access, playback, licenses -->
+    <string name="msg_welcome">このアプリは、選択したフォルダ内のファイルを再生します。スマートフォンのそれ以外の内容は参照せず、インターネットにも接続しません。</string>
+    <string name="msg_nothing_playable">フォルダ内に再生できるファイルがありません。</string>
+    <string name="button_see_skipped_files">スキップしたファイルを表示</string>
+    <string name="msg_folder_lost_access"><![CDATA[<b>%s</b> を読み取れなくなりました。]]></string>
+    <plurals name="msg_folders_lost_access">
+        <item quantity="other">%d 個のフォルダを読み取れなくなりました。</item>
+    </plurals>
+    <string name="button_fix">修正</string>
+    <string name="content_description_settings_attention">設定、確認が必要なフォルダがあります</string>
+    <string name="title_settings_playback">再生</string>
+    <string name="label_settings_replaygain_value">ReplayGain: %s</string>
+    <string name="title_replaygain">ReplayGain</string>
+    <string name="label_rg_off">オフ</string>
+    <string name="desc_rg_off">音量を揃えません</string>
+    <string name="label_rg_track">トラック</string>
+    <string name="desc_rg_track">すべての曲を同じ音量で再生</string>
+    <string name="label_rg_album">アルバム</string>
+    <string name="desc_rg_album">アルバム内の曲同士の音量差を保ちます</string>
+    <string name="label_rg_auto">自動</string>
+    <string name="desc_rg_auto">順番どおりに再生するときは「アルバム」、それ以外は「トラック」として扱います</string>
+    <string name="title_volume">音量</string>
+    <string name="label_preamp">タグのないファイルのプリアンプ</string>
+    <string name="desc_preamp">ReplayGain タグのないファイルに適用</string>
+    <string name="label_db">%s dB</string>
+    <string name="label_prevent_clipping">クリッピングを防止</string>
+    <string name="desc_prevent_clipping">曲のピークがクリップする箇所でゲインを下げます</string>
+    <string name="label_replaygain_applied">ReplayGain: %s dB</string>
+    <string name="label_licenses">オープンソース ライセンス</string>
+    <string name="desc_licenses">このアプリで使用しているオープンソース コンポーネント</string>
+    <string name="label_apache_license">Apache License 2.0</string>
+    <string name="button_close">閉じる</string>
+    <!-- Playlists, stage 1 -->
+    <string name="label_view_playlists">プレイリスト</string>
+    <plurals name="label_playlist_count">
+        <item quantity="other">%s 個のプレイリスト</item>
+    </plurals>
+    <string name="label_playlist_summary">%1$s（%2$s）</string>
+    <string name="label_playlist_no_tracks">曲がありません</string>
+    <plurals name="label_not_available_count">
+        <item quantity="other">%s 曲が利用不可</item>
+    </plurals>
+    <string name="label_sort_recently_changed">最近変更した項目</string>
+    <string name="label_sort_name">名前</string>
+    <string name="msg_playlists_empty">プレイリストがありません。</string>
+    <string name="button_new_playlist">新しいプレイリスト</string>
+    <string name="button_playlist_create">作成</string>
+    <string name="button_playlist_import">インポート</string>
+    <string name="menu_play">再生</string>
+    <string name="menu_rename">名前を変更</string>
+    <string name="menu_delete">削除</string>
+    <string name="title_new_playlist">新しいプレイリスト</string>
+    <string name="label_name">名前</string>
+    <string name="button_create">作成</string>
+    <string name="error_name_empty">名前を入力してください</string>
+    <string name="error_name_taken">同じ名前のプレイリストがすでにあります</string>
+    <string name="title_rename_playlist">プレイリスト名を変更</string>
+    <string name="button_rename">変更</string>
+    <string name="msg_renamed">名前を変更しました</string>
+    <string name="msg_playlist_deleted"><![CDATA[<b>%s</b> を削除しました]]></string>
+    <!-- Playlists, stage 2 -->
+    <string name="menu_remove_from_playlist">プレイリストから削除</string>
+    <string name="content_description_playlist_actions">プレイリストのオプション</string>
+    <string name="desc_no_tracks_to_play">再生できる曲がありません</string>
+    <string name="msg_playlist_empty"><![CDATA[このプレイリストは空です。曲を追加するには、曲のメニューで <b>プレイリストに追加</b> を選択してください。]]></string>
+    <string name="msg_removed_from_playlist"><![CDATA[<b>%1$s</b> を <b>%2$s</b> から削除しました]]></string>
+    <string name="msg_playlist_gone">このプレイリストは削除されました。</string>
+    <string name="label_not_available">利用不可</string>
+    <string name="label_not_available_artist">利用不可: %s</string>
+    <string name="desc_not_available">利用不可</string>
+    <string name="label_move_to_top">先頭へ移動</string>
+    <string name="label_move_to_bottom">末尾へ移動</string>
+    <!-- Playlists, stage 3 -->
+    <string name="menu_add_to_playlist">プレイリストに追加</string>
+    <string name="title_add_to_playlist">プレイリストに追加</string>
+    <plurals name="label_adding_tracks">
+        <item quantity="other">%1$s（%2$d 曲）</item>
+    </plurals>
+    <string name="label_has_this_track">この曲を含む</string>
+    <string name="msg_added_to_playlist"><![CDATA[<b>%s</b> に追加しました]]></string>
+    <plurals name="msg_added_n_to_playlist">
+        <item quantity="other"><![CDATA[%1$d 曲を <b>%2$s</b> に追加しました]]></item>
+    </plurals>
+    <string name="msg_added_already_there_one"><![CDATA[<b>%s</b> に追加しました（すでに含まれていました）]]></string>
+    <plurals name="msg_added_already_there_n">
+        <item quantity="other"><![CDATA[%1$d 曲を <b>%2$s</b> に追加しました（うち %3$d 曲はすでに含まれていました）]]></item>
+    </plurals>
+    <string name="msg_track_added_to_new"><![CDATA[<b>%s</b> が追加されます。]]></string>
+    <plurals name="msg_tracks_added_to_new">
+        <item quantity="other">%d 曲が追加されます。</item>
+    </plurals>
+    <plurals name="msg_playlist_created_with">
+        <item quantity="other"><![CDATA[%2$d 曲を含む <b>%1$s</b> を作成しました]]></item>
+    </plurals>
+    <string name="content_description_add_album_to_playlist">アルバムをプレイリストに追加</string>
+    <string name="content_description_add_artist_to_playlist">アーティストの曲をプレイリストに追加</string>
+    <string name="title_save_as_playlist">プレイリストとして保存</string>
+    <plurals name="msg_save_queue_all">
+        <item quantity="other">キュー全体: %s 曲。</item>
+    </plurals>
+    <string name="label_save_to">保存先</string>
+    <string name="msg_replace_playlist"><![CDATA[<b>%1$s</b>（%2$s）の内容がすべて、これらの曲（%3$s）に置き換わります。]]></string>
+    <string name="button_save">保存</string>
+    <string name="button_replace">置き換え</string>
+    <string name="msg_queue_saved"><![CDATA[キューを <b>%s</b> として保存しました]]></string>
+    <string name="button_view">表示</string>
+    <string name="msg_playlist_replaced"><![CDATA[<b>%s</b> を置き換えました]]></string>
+    <!-- Playlists, stage 4 -->
+    <string name="menu_remove_missing">利用できない曲を削除</string>
+    <plurals name="msg_removed_n">
+        <item quantity="other">%d 曲を削除しました</item>
+    </plurals>
+    <!-- Playlists, stage 5 -->
+    <string name="menu_export">エクスポート</string>
+    <string name="msg_imported"><![CDATA[<b>%1$s</b> をインポートしました（%2$s）]]></string>
+    <string name="msg_imported_missing"><![CDATA[<b>%1$s</b> をインポートしました（%2$s、%3$s）]]></string>
+    <string name="error_import_not_playlist"><![CDATA[<b>%s</b> は読み込めるプレイリストではありません。]]></string>
+    <string name="error_import_unreadable"><![CDATA[<b>%s</b> を読み取れませんでした。]]></string>
+    <string name="error_import_empty"><![CDATA[<b>%s</b> には曲がありません。]]></string>
+    <string name="title_export"><![CDATA[<b>%s</b> をエクスポート]]></string>
+    <string name="button_export">エクスポート</string>
+    <string name="msg_exported"><![CDATA[<b>%s</b> をエクスポートしました]]></string>
+    <string name="error_export_write"><![CDATA[<b>%s</b> を書き込めませんでした。]]></string>
+    <string name="button_show">表示</string>
+    <string name="button_copy">コピー</string>
+    <!-- Playlists, stage 6 -->
+    <plurals name="button_show_all_playlists">
+        <item quantity="other">%s 個のプレイリストをすべて表示</item>
+    </plurals>
+    <!-- Now playing v2 -->
+    <string name="content_description_volume">音量</string>
+    <string name="content_description_mute">ミュート</string>
+    <string name="content_description_unmute">ミュートを解除</string>
+    <string name="desc_volume_percent">%d%%</string>
+    <string name="desc_volume_fixed">このデバイスの音量は固定されています</string>
+    <string name="content_description_queue">キュー</string>
+    <string name="content_description_replay">キューの最初から再生</string>
+    <string name="desc_end_of_queue">キューの終わり</string>
+    <!-- Starred -->
+    <string name="label_starred_playlist">お気に入り</string>
+    <string name="menu_star">お気に入りに追加</string>
+    <string name="menu_unstar">お気に入りから削除</string>
+    <string name="content_description_star">お気に入りに追加</string>
+    <string name="content_description_unstar">お気に入りから削除</string>
+    <string name="desc_starred">お気に入り</string>
+    <string name="desc_not_starred">お気に入りではありません</string>
+    <string name="msg_unstarred"><![CDATA[<b>%s</b> をお気に入りから削除しました]]></string>
+    <!-- Settings v2: app group, language, reset, About -->
+    <string name="title_settings_group_library">ライブラリ</string>
+    <string name="title_settings_group_sound">サウンド</string>
+    <string name="title_settings_group_app">アプリ</string>
+    <string name="title_settings_group_data">データ</string>
+    <string name="title_settings_language">言語</string>
+    <string name="language_system_default">システムのデフォルト</string>
+    <string name="title_settings_reset">リセット</string>
+    <string name="desc_settings_reset_row">デフォルトの設定に戻す</string>
+    <string name="desc_settings_reset">すべての設定がデフォルトに戻り、アプリの言語はシステムに従います。フォルダ、ライブラリ、プレイリスト、イコライザーのプリセットはそのまま残ります。</string>
+    <string name="button_restore_defaults">デフォルトに戻す</string>
+    <string name="title_confirm_restore_defaults">デフォルトに戻しますか？</string>
+    <string name="msg_confirm_restore_defaults">並べ替え、ライブラリの表示、再生設定、イコライザー（すべてのデバイスでオフ、「フラット」）、ビットパーフェクト出力（すべてのデバイスでオフ）、エクスポート形式、「短いファイルをスキップ」がデフォルトに戻り、アプリの言語はシステムに従います。フォルダ、ライブラリ、プレイリスト、イコライザーのプリセットはそのまま残ります。</string>
+    <string name="button_restore">戻す</string>
+    <string name="msg_defaults_restored">デフォルトの設定に戻しました</string>
+    <string name="title_about_license">ライセンス</string>
+    <string name="msg_license_english_only">法的拘束力を持つのは英語の原文のみです。</string>
+    <string name="title_about_source">ソースコード</string>
+    <string name="msg_no_browser">リンクを開けるアプリがありません</string>
+    <string name="whats_new_title">新機能</string>
+    <string name="whats_new_badge">NEW</string>
+    <plurals name="whats_new_row_supporting">
+        <item quantity="other">バージョン %1$s、%2$d 件の変更</item>
+    </plurals>
+    <string name="whats_new_updated_snackbar">%1$s に更新しました</string>
+    <!-- Settings v2: Library views -->
+    <string name="title_library_views">ライブラリの表示</string>
+    <string name="label_opens_on_view">起動時の表示: %s</string>
+    <string name="label_opens_on_last">起動時の表示: 前回の表示</string>
+    <string name="title_views_order">順序</string>
+    <string name="title_views_hidden">非表示</string>
+    <string name="label_views_none_hidden">非表示の項目はありません</string>
+    <string name="label_hide_view">非表示にする</string>
+    <string name="label_show_view">表示する</string>
+    <string name="title_opens_on">起動時の表示</string>
+    <string name="label_last_used">前回の表示</string>
+    <string name="label_views_preview">ライブラリのタブのプレビュー</string>
+    <string name="title_folders">フォルダ</string>
+    <!-- Settings v2: scanning and short files -->
+    <string name="title_scanning_group">スキャン</string>
+    <string name="label_scan_now">今すぐスキャン</string>
+    <string name="label_last_scan">前回のスキャン: %s</string>
+    <string name="label_never_scanned">未実行</string>
+    <string name="label_scanning_headline">スキャン中…</string>
+    <string name="label_scanning_files">%1$s / %2$s ファイル</string>
+    <string name="msg_scan_counting">ファイルを数えています…</string>
+    <string name="label_skip_short">短いファイルをスキップ</string>
+    <string name="label_skip_off">オフ</string>
+    <string name="label_skip_value">%d 秒</string>
+    <string name="label_shorter_than">%d 秒未満</string>
+    <string name="msg_skip_short_explain">音楽フォルダ内の効果音、ジングル、ボイスメモを除外します。除外したファイルは各フォルダのページに表示されます。</string>
+    <string name="title_skipped_short">短すぎるファイル</string>
+    <string name="msg_skipped_short">%1$d 秒未満（%2$s）</string>
+    <!-- Settings v2: backup and restore, first-run wizard -->
+    <string name="title_backup_restore">バックアップと復元</string>
+    <string name="msg_backup_intro">バックアップには、設定、プレイリスト（お気に入りを含む）、イコライザーのプリセットが含まれます。</string>
+    <string name="label_create_backup">バックアップを作成</string>
+    <string name="label_last_backup">前回のバックアップ: %s</string>
+    <string name="label_no_backup">バックアップはまだありません</string>
+    <string name="label_saving_backup">保存中…</string>
+    <string name="label_restore_backup">バックアップから復元</string>
+    <string name="desc_restore_backup">設定、プレイリスト、イコライザーのプリセットを置き換えます</string>
+    <string name="msg_backup_no_folders">音楽フォルダへのアクセス権は保存できません。新しいスマートフォンで復元したら、フォルダを追加し直してください。スキャン後、プレイリストは曲を自動で見つけます。</string>
+    <string name="msg_backup_saved"><![CDATA[バックアップを <b>%s</b> として保存しました]]></string>
+    <string name="error_backup_write"><![CDATA[<b>%s</b> を書き込めませんでした。]]></string>
+    <string name="title_restore_confirm">設定とプレイリストを置き換えますか？</string>
+    <string name="msg_restore_from"><![CDATA[<b>%1$s</b>（%2$s にバージョン %3$s で作成）。内容:]]></string>
+    <string name="msg_restore_settings">設定</string>
+    <string name="msg_restore_playlists">プレイリスト: %1$d、曲: %2$d</string>
+    <string name="msg_restore_with_starred">%s（お気に入りを含む）</string>
+    <string name="msg_restore_replaces">現在の設定とすべてのプレイリスト（%d）が置き換わります。フォルダとライブラリはそのまま残ります。</string>
+    <string name="msg_restored">設定とプレイリスト（%d）を復元しました</string>
+    <string name="error_backup_not_ours"><![CDATA[<b>%s</b> はこのアプリのバックアップではありません。]]></string>
+    <string name="error_backup_newer">このバックアップは新しいバージョンのアプリで作成されています。復元するにはアプリを更新してください。</string>
+    <string name="error_backup_unreadable"><![CDATA[<b>%s</b> を読み取れませんでした。]]></string>
+    <string name="title_welcome_wizard">ミュージックへようこそ</string>
+    <string name="label_welcome_question">何をしますか？</string>
+    <string name="label_welcome_add_folder">音楽フォルダを追加</string>
+    <string name="desc_welcome_add_folder">再生するフォルダを選択します</string>
+    <string name="label_welcome_restore">バックアップを復元</string>
+    <string name="desc_welcome_restore">プレイリスト、設定、イコライザーのプリセットを元に戻します</string>
+    <string name="button_next">次へ</string>
+    <string name="label_backup_brings_back">このアプリで作成したバックアップを選択してください。次の内容が戻ります:</string>
+    <string name="label_backup_item_settings">設定</string>
+    <string name="desc_backup_item_settings">並べ替え、ライブラリの表示、再生</string>
+    <string name="label_backup_item_playlists">プレイリスト</string>
+    <string name="desc_backup_item_playlists">お気に入りを含む</string>
+    <string name="label_backup_no_folders_title">フォルダへのアクセス権はバックアップに含まれません。</string>
+    <string name="label_backup_no_folders_body">フォルダを追加し直すと、スキャン後にプレイリストが曲を見つけます。</string>
+    <string name="button_backup_choose_file">バックアップ ファイルを選択</string>
+    <string name="button_backup_choose_another">別のファイルを選択</string>
+    <string name="button_backup_change">変更</string>
+    <string name="label_backup_unnamed_file">名前なし</string>
+    <string name="label_backup_file_summary">プレイリスト: %1$d、曲: %2$d（%3$s）</string>
+    <string name="error_backup_unreadable_title">ファイルを読み取れません</string>
+    <string name="error_backup_unreadable_body">%1$s を開けませんでした。別のファイルを選択してください。</string>
+    <string name="error_backup_not_ours_title">このアプリのバックアップではありません</string>
+    <string name="error_backup_not_ours_body">%1$s にはこのアプリの設定もプレイリストも含まれていません。設定で作成したバックアップを選択してください。</string>
+    <string name="error_backup_newer_title">このバックアップは復元できません</string>
+    <string name="error_backup_newer_body">%1$s は新しいバージョンのアプリで作成されています。アプリを更新するか、別のファイルを選択してください。</string>
+    <string name="title_playlists_ready">準備できたプレイリスト: %d</string>
+    <string name="msg_playlists_ready">今は空です。音楽が入ったフォルダを追加すると、曲が戻ります。</string>
+    <string name="msg_no_folders">音楽フォルダがありません。</string>
+    <string name="menu_reorder">順序を変更</string>
+    <string name="title_reorder">順序を変更</string>
+    <string name="content_description_cancel_reorder">変更を破棄</string>
+    <string name="button_done">完了</string>
+    <string name="label_filter_all_artists">すべてのアーティスト</string>
+    <string name="label_queue_repeat_one">この曲をリピート中</string>
+    <string name="label_sort_most_played">再生回数順</string>
+    <string name="label_count_with_length">%1$s（%2$s）</string>
+    <string name="label_artist_with_year">%1$s（%2$s）</string>
+    <string name="msg_queue_cleared">キューをクリアしました</string>
+    <string name="msg_folder_removed"><![CDATA[フォルダ <b>%s</b> を削除しました]]></string>
+    <!-- DSD -->
+    <string name="label_tech_dsd">%1$s %2$s MHz</string>
+    <string name="title_dsd">DSD</string>
+    <string name="label_dsd_pcm_rate">PCM サンプルレート</string>
+    <string name="msg_dsd_pcm_rate">DSD ファイルは PCM に変換して再生されます。高いレートほど 20 kHz 以上の帯域を多く残せますが、スマートフォンの負荷が増えます。次の曲から適用されます。</string>
+    <string name="label_khz">%s kHz</string>
+    <!-- Equalizer (SPEC-equalizer) -->
+    <string name="title_equalizer">イコライザー</string>
+    <string name="label_eq_off">オフ</string>
+    <string name="label_eq_modified">%s（変更あり）</string>
+    <string name="label_eq_unsaved">未保存の設定</string>
+    <string name="label_use_equalizer">イコライザーを使用</string>
+    <string name="title_preset_group">プリセット</string>
+    <string name="title_presets">プリセット</string>
+    <string name="desc_builtin">内蔵</string>
+    <string name="desc_own_preset">カスタム</string>
+    <string name="desc_modified">変更あり</string>
+    <string name="label_eq_preamp">プリアンプ</string>
+    <string name="title_filters">フィルタ（%d）</string>
+    <string name="label_filter_type_peak">ピーク</string>
+    <string name="label_filter_type_low_shelf">ローシェルフ</string>
+    <string name="label_filter_type_high_shelf">ハイシェルフ</string>
+    <string name="content_description_filter_type">種類</string>
+    <string name="label_filter_row">%1$s: %2$s Hz</string>
+    <string name="desc_filter_row">ゲイン %1$s dB、Q %2$s</string>
+    <string name="title_filter">フィルタ %d</string>
+    <string name="label_frequency">周波数</string>
+    <string name="label_gain">ゲイン</string>
+    <string name="label_q">Q</string>
+    <string name="unit_hz">Hz</string>
+    <string name="unit_db">dB</string>
+    <string name="error_frequency_range">20～20,000 Hz の値を入力してください</string>
+    <string name="error_gain_range">−20～20 dB の値を入力してください</string>
+    <string name="error_q_range">0.10～10.00 の値を入力してください</string>
+    <string name="content_description_decrease">下げる: %s</string>
+    <string name="content_description_increase">上げる: %s</string>
+    <string name="button_add_filter">フィルタを追加</string>
+    <string name="desc_filter_limit">最大 20 個</string>
+    <string name="button_sort_by_frequency">周波数順に並べ替え</string>
+    <string name="msg_sorted_by_frequency">周波数順に並べ替えました</string>
+    <string name="button_remove_filter">フィルタを削除</string>
+    <string name="msg_removed_filter">フィルタ %1$d を削除しました（%2$s: %3$s Hz）</string>
+    <string name="msg_clipping">カーブのピークが %s dB に達するため、大きな音の部分が歪むことがあります。</string>
+    <string name="button_set_preamp">プリアンプを %s dB に設定</string>
+    <string name="label_curve_off">オフ</string>
+    <plurals name="desc_curve">
+        <item quantity="other">周波数特性: フィルタ %1$d 個、ピーク %2$s dB</item>
+    </plurals>
+    <plurals name="desc_filter_count">
+        <item quantity="other">フィルタ %d 個</item>
+    </plurals>
+    <string name="label_flat">フラット</string>
+    <string name="msg_changes_discarded">変更を破棄しました</string>
+    <string name="title_your_presets">カスタム</string>
+    <string name="title_builtin_presets">内蔵</string>
+    <string name="label_new_preset">新しいプリセット</string>
+    <string name="button_save_as_new">新規保存</string>
+    <string name="button_discard_changes">変更を破棄</string>
+    <string name="title_new_preset">新しいプリセット</string>
+    <string name="title_save_as_new_preset">新しいプリセットとして保存</string>
+    <string name="title_rename_preset">プリセット名を変更</string>
+    <plurals name="msg_saves_current">
+        <item quantity="other">現在の値（プリアンプとフィルタ %d 個）を保存します。</item>
+    </plurals>
+    <string name="msg_saves_empty">空の状態から始めます（フィルタなし、プリアンプ 0 dB）。</string>
+    <string name="title_start_from">開始点</string>
+    <string name="label_current_values">現在の値</string>
+    <string name="label_empty_flat">空（フラット）</string>
+    <string name="error_preset_name_taken">同じ名前のプリセットがすでにあります</string>
+    <string name="msg_restore_equalizer">イコライザー</string>
+    <string name="msg_restore_equalizer_presets">イコライザー、カスタム プリセット: %d</string>
+    <string name="msg_restore_replaces_equalizer">現在の設定、すべてのプレイリスト（%d）、イコライザーのプリセットが置き換わります。フォルダとライブラリはそのまま残ります。</string>
+    <string name="desc_backup_item_equalizer">設定値とカスタム プリセット</string>
+    <string name="label_import_preset">ファイルからインポート</string>
+    <string name="desc_import_preset">Equalizer APO（AutoEq）</string>
+    <string name="msg_preset_imported"><![CDATA[<b>%1$s</b> をインポートしました（%2$s）]]></string>
+    <string name="msg_import_left_out_type">%1$s、非対応の種類のため除外: %2$d</string>
+    <string name="msg_import_left_out_limit">%1$s、20 個を超えたため除外: %2$d</string>
+    <string name="error_import_not_preset"><![CDATA[<b>%s</b> は読み込めるイコライザー プリセットではありません。]]></string>
+    <!-- Output (bit-perfect B0) -->
+    <string name="title_output">出力</string>
+    <string name="label_usb_audio">USB オーディオ</string>
+    <string name="label_output_speaker">スマートフォンのスピーカー</string>
+    <string name="label_output_wired">有線ヘッドフォン</string>
+    <string name="label_output_bluetooth">Bluetooth デバイス</string>
+    <string name="label_output_other">その他の出力</string>
+    <string name="title_bit_perfect_formats">ビットパーフェクト</string>
+    <string name="msg_no_bit_perfect">このデバイスでは、システムがビットパーフェクト出力を提供していません。</string>
+    <string name="label_bits_float">%s bit 浮動小数点</string>
+    <string name="label_other_encoding">その他の形式</string>
+    <string name="label_format_channels">%1$s（%2$s）</string>
+    <string name="label_rates_khz">%s kHz</string>
+    <!-- Output and devices (SPEC-output) -->
+    <string name="title_playing_on">再生中のデバイス</string>
+    <string name="title_your_devices">使用したデバイス</string>
+    <string name="button_switch_output">出力を切り替え</string>
+    <string name="msg_output_note">再生に使ったデバイスはすべて記憶されます。デバイスごとに別のイコライザー プリセットを設定できます。</string>
+    <string name="label_kind_usb">USB</string>
+    <string name="label_kind_bluetooth">Bluetooth</string>
+    <string name="state_connected">接続済み</string>
+    <string name="state_connected_lower">接続済み</string>
+    <string name="state_not_connected">未接続</string>
+    <string name="state_not_connected_lower">未接続</string>
+    <string name="state_available">利用可能</string>
+    <string name="state_playing_now">再生中</string>
+    <string name="state_playing_now_lower">再生中</string>
+    <string name="desc_kind_state">%1$s、%2$s</string>
+    <string name="label_stream_format">%1$s、%2$s kHz</string>
+    <string name="desc_bit_perfect_stream">USB、ビットパーフェクト: %s</string>
+    <string name="desc_usb_bit_perfect_on">USB、ビットパーフェクト オン</string>
+    <string name="desc_through_mixer">USB、システムミキサー経由</string>
+    <string name="desc_not_supported_bit_perfect">%s はビットパーフェクト モードに対応していません</string>
+    <string name="desc_rate_not_supported_bit_perfect">この形式の %s kHz はビットパーフェクト モードに対応していません</string>
+    <string name="desc_equalizer_preset">イコライザー: %s</string>
+    <string name="desc_equalizer_off">イコライザー オフ</string>
+    <string name="label_output_bit_perfect">%s（ビットパーフェクト）</string>
+    <string name="msg_bit_perfect_device">各ファイルは元のサンプルレートのまま、変更されずにこのデバイスへ送られます。イコライザー、ReplayGain、システムの音量は適用されないため、音量はデバイス側で調整してください。</string>
+    <string name="title_now">現在</string>
+    <string name="desc_eq_not_applied_bit_perfect">ビットパーフェクトがオンの間は適用されません</string>
+    <string name="desc_eq_set_on_page">イコライザーのページで設定</string>
+    <string name="msg_other_formats_mixer">その他の形式のファイルは、システムミキサーを経由して再生されます。</string>
+    <string name="msg_connect_for_formats">%s を接続すると、ビットパーフェクトで再生できる形式が表示されます。</string>
+    <string name="msg_bit_perfect_needs_usb">ビットパーフェクト出力には USB オーディオ デバイスが必要です。</string>
+    <string name="button_forget_device">デバイスを削除</string>
+    <string name="msg_forgot_device"><![CDATA[<b>%s</b> を削除しました]]></string>
+    <string name="label_applies_to">適用先</string>
+    <string name="msg_applies_to">%s を使うデバイス。デバイスを選択すると、そのデバイスの現在のプリセットが置き換わります。</string>
+    <plurals name="desc_applies_more">
+        <item quantity="other">%1$s ほか %2$d 台</item>
+    </plurals>
+    <string name="label_other_devices">その他のデバイス</string>
+    <string name="label_other_devices_lower">その他のデバイス</string>
+    <string name="desc_other_devices">新しいデバイスとチェックしていないデバイス。現在: %s</string>
+    <string name="desc_now_preset">現在: %s</string>
+    <string name="desc_bit_perfect_not_heard">ビットパーフェクト オン: 適用されません</string>
+    <string name="desc_not_used">未使用</string>
+    <string name="desc_for_device">%s 用</string>
+    <plurals name="label_bit_count">
+        <item quantity="other">%d bit</item>
+    </plurals>
+    <string name="label_bit_perfect_output">ビットパーフェクト出力</string>
+    <string name="desc_bit_perfect_on">ビットパーフェクト オン</string>
+    <string name="label_bit_perfect">ビットパーフェクト</string>
+    <string name="content_description_output">出力: %1$s</string>
+
+    <!-- Output details on now playing (SPEC-output-and-grid §A4–§A6) -->
+    <string name="title_step_file">ファイル</string>
+    <string name="title_step_in_music">アプリ内</string>
+    <string name="title_step_to_device">デバイスへ</string>
+    <string name="label_stage_volume">音量</string>
+    <string name="label_skipped_bit_perfect">適用なし（ビットパーフェクト）</string>
+    <string name="label_gain_album">%1$s dB（アルバム）</string>
+    <string name="label_gain_track">%1$s dB（トラック）</string>
+    <string name="label_gain_no_tags">%1$s dB（タグなし）</string>
+    <string name="label_no_gain_tags">ファイルにタグがありません</string>
+    <string name="label_dsd_as_dop">DoP で送信</string>
+    <string name="label_dsd_to_pcm">PCM に変換: %1$s kHz</string>
+    <string name="label_dsd_to_pcm_boost">PCM に変換: %1$s kHz、+6 dB</string>
+    <string name="label_volume_system">システムの音量</string>
+    <string name="label_volume_device">デバイス側で調整</string>
+    <string name="label_kind_wired">有線</string>
+    <string name="desc_path_mixer">%1$s、システムミキサー: 32 bit 浮動小数点、%2$s kHz</string>
+    <string name="desc_path_mixer_plain">システムミキサー: 32 bit 浮動小数点、%1$s kHz</string>
+    <string name="desc_path_dop">USB、DoP: %1$s（%2$s kHz）、%3$s</string>
+    <string name="msg_why_not_bit_perfect">このデバイスはビットパーフェクト モードで %1$s、%2$s kHz に対応していないため、ファイルはシステムミキサーを経由して再生されます。</string>
+    <string name="msg_why_not_dop">DoP にはビットパーフェクト モードで %1$s kHz が必要ですが、このデバイスは対応していないため、DSD は PCM に変換されます。</string>
+    <string name="msg_why_depth">このアプリのビットパーフェクト モードは 16 bit と 24 bit のファイルのみに対応しているため、このファイルはシステムミキサーを経由して再生されます。</string>
+    <string name="msg_why_channels">このアプリのビットパーフェクト モードはモノラルとステレオのファイルのみに対応しているため、このファイルはシステムミキサーを経由して再生されます。</string>
+    <string name="msg_system_may_convert">このデバイス向けに、システムがさらに音声を変換する場合があります。</string>
+    <string name="label_bit_perfect_playing">ビットパーフェクトで再生中</string>
+    <string name="label_eq_bypassed">%s（適用なし: ビットパーフェクト）</string>
+    <string name="label_curve_not_applied">適用なし</string>
+    <string name="msg_eq_bitperfect">ビットパーフェクト出力がオンのため、イコライザーは適用されません。ここでの設定はそのまま保持されます。</string>
+    <string name="label_dsd_boost">DSD を PCM と同じ音量で再生</string>
+    <string name="desc_dsd_boost">DSD を PCM に変換するときに 6 dB 上げます</string>
+    <string name="msg_dsd_native">ビットパーフェクト出力がオンのとき、デバイスが必要なサンプルレートに対応していれば、DSD は変換されずに DoP で DAC に送られます。その場合、これらの設定は適用されません。</string>
+    <string name="title_play_counts">再生回数</string>
+    <string name="label_count_plays">再生回数をカウント</string>
+    <string name="desc_count_plays">曲の半分以上を再生すると 1 回とカウントします</string>
+    <string name="msg_play_counts">「再生回数順」の並べ替えと、各アーティストのよく再生する曲は、この回数をもとにしています。カウントをオフにしても、これまでの回数は残ります。回数は 設定 › リセット でリセットできます。</string>
+    <string name="desc_reset_play_counts">すべての曲の再生回数が 0 に戻ります。ライブラリとプレイリストはそのまま残ります。</string>
+    <string name="button_reset_play_counts">再生回数をリセット</string>
+    <string name="msg_play_counts_reset">再生回数をリセットしました</string>
+    <!-- Widgets (SPEC-widgets) -->
+    <string name="label_widget_now_playing">再生中</string>
+    <string name="label_widget_now_playing_wide">再生中（ワイド）</string>
+    <string name="desc_widget_now_playing">再生中の曲と再生コントロール</string>
+    <string name="label_widget_nothing_playing">再生していません</string>
+    <string name="desc_widget_tap_to_open">タップしてアプリを開く</string>
+    <string name="content_description_widget_now_playing">%1$s、%2$s。再生画面を開きます</string>
+    <string name="label_widget_playlist">プレイリスト</string>
+    <string name="label_widget_playlist_wide">プレイリスト（ワイド）</string>
+    <string name="desc_widget_playlist">ホーム画面からプレイリストを再生</string>
+    <!-- In the launcher's list of widgets only: a sample second line for the wide Playlist widget's preview -->
+    <string name="label_widget_preview_playlist_length">12 曲（48 分）</string>
+    <string name="label_widget_playlist_deleted">プレイリストは削除されました</string>
+    <string name="desc_widget_choose_another">タップして別のプレイリストを選択</string>
+    <string name="title_playlist_widget">プレイリスト ウィジェット</string>
+    <string name="label_widget_deleted_short">削除済み</string>
+    <string name="button_add_widget">ウィジェットを追加</string>
+    <string name="content_description_widget_play_playlist">%s を再生</string>
+    <string name="content_description_widget_shuffle_playlist">%s をシャッフル再生</string>
+    <string name="content_description_widget_playlist">%1$s、%2$s。プレイリストを開きます</string>
+    <string name="label_widget_most_played">よく再生するアルバム</string>
+    <string name="desc_widget_most_played">よく再生するアルバムのジャケット</string>
+    <string name="content_description_widget_most_played">よく再生するアルバム: %s</string>
+    <string name="content_description_widget_no_albums">よく再生するアルバム。アプリを開きます</string>
+    <!-- A track the player couldn't play and skipped (or stopped at); %1$s the track's title, %2$s the format's name (ALAC, MP2) -->
+    <string name="error_play_no_decoder"><![CDATA[<b>%1$s</b> を再生できませんでした: %2$s はこのスマートフォンでは再生できません。]]></string>
+    <string name="error_play_no_decoder_unknown"><![CDATA[<b>%1$s</b> を再生できませんでした: この形式はこのスマートフォンでは再生できません。]]></string>
+    <string name="error_play_missing"><![CDATA[<b>%1$s</b> を再生できませんでした: ファイルが存在しません。]]></string>
+    <string name="error_play_no_access"><![CDATA[<b>%1$s</b> を再生できませんでした: フォルダを読み取れなくなりました。]]></string>
+    <string name="error_play_damaged"><![CDATA[<b>%1$s</b> を再生できませんでした: ファイルが破損しているか、不完全です。]]></string>
+    <string name="error_play_output"><![CDATA[<b>%1$s</b> を再生できませんでした: オーディオ出力が応答しません。]]></string>
+    <string name="error_play_failed"><![CDATA[<b>%1$s</b> を再生できませんでした。]]></string>
+    <string name="error_play_nothing">キュー内の曲をどれも再生できませんでした。</string>
+    <!-- Genres (SPEC-genres, GH #7) -->
+    <string name="label_view_genres">ジャンル</string>
+    <plurals name="label_genre_count">
+        <item quantity="other">%s 個のジャンル</item>
+    </plurals>
+    <string name="label_sort_track_count">曲数</string>
+    <string name="label_no_genre">ジャンルなし</string>
+    <string name="title_genre_also_on">収録アルバム（一部の曲）</string>
+    <string name="label_album_tracks_of_total">%2$s 曲中 %1$s 曲</string>
+    <string name="menu_shuffle">シャッフル</string>
+    <string name="msg_no_genres">ジャンルのタグが付いた曲はありません。</string>
+    <string name="content_description_add_genre_to_playlist">このジャンルの曲をプレイリストに追加</string>
+    <plurals name="button_show_all_genres">
+        <item quantity="other">%s 個のジャンルをすべて表示</item>
+    </plurals>
+</resources>

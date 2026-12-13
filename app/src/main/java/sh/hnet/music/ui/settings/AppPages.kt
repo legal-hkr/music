@@ -42,10 +42,16 @@ import sh.hnet.music.ui.components.SettingsRadioRow
 /** A language the app is translated into; an empty tag follows the system. */
 class AppLanguage(val tag: String, @param:StringRes val name: Int)
 
+/** System default first, then by native name, as ComfyChair (Latin names alphabetically, then Japanese and Chinese). */
 val appLanguages = listOf(
     AppLanguage("", R.string.language_system_default),
+    AppLanguage("de", R.string.language_name_de),
     AppLanguage("en", R.string.language_name_en),
+    AppLanguage("es", R.string.language_name_es),
+    AppLanguage("fr", R.string.language_name_fr),
     AppLanguage("pl", R.string.language_name_pl),
+    AppLanguage("ja", R.string.language_name_ja),
+    AppLanguage("zh", R.string.language_name_zh),
 )
 
 /** The app's language tag; empty when it follows the system. */

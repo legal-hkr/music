@@ -52,7 +52,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 ### Settings
 
 - **Backup and restore** of settings, playlists, equalizer presets and remembered devices to a file you choose, also offered on the first start
-- **Language**: English or Polish, independent of the system language
+- **Language**: English, German, Spanish, French, Japanese, Polish or Simplified Chinese, independent of the system language
 - **What’s new**, the **license** and the open-source licenses, readable offline
 
 ## Requirements
