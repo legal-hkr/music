@@ -119,7 +119,7 @@
     <string name="label_sort_album">Album</string>
     <plurals name="label_artist_count">
         <item quantity="one">%s wykonawca</item>
-        <item quantity="few">%s wykonawców</item>
+        <item quantity="few">%s wykonawcy</item>
         <item quantity="many">%s wykonawców</item>
         <item quantity="other">%s wykonawcy</item>
     </plurals>
