@@ -86,7 +86,7 @@ Development happens on [git.hnet.sh](https://git.hnet.sh/hkr/music), where the r
 - **Data**: Room, DataStore; files through the Storage Access Framework
 - **Tags**: Its own parser for FLAC, Ogg, MP3, MP4 and DSD tags
 - **Widgets**: Classic app widgets (RemoteViews), no extra libraries
-- **Audio**: Its own ALAC decoder, ReplayGain, equalizer and DSD stages in the player’s audio path; bit-perfect output through Android’s preferred mixer attributes
+- **Audio**: Its own ALAC and FLAC decoders, ReplayGain, equalizer and DSD stages in the player’s audio path; bit-perfect output through Android’s preferred mixer attributes
 
 ## License
 
