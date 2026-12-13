@@ -4,11 +4,7 @@ package sh.hnet.music.ui.library
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +32,8 @@ import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
@@ -53,8 +51,13 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -70,6 +73,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.filter
 import sh.hnet.music.R
 import sh.hnet.music.library.Album
 import sh.hnet.music.library.AlbumSort
@@ -161,15 +165,40 @@ fun LibraryScreen(
         hasTracks == false && summary.scanning > 0 -> EmptyState(R.drawable.ic_library_music, stringResource(R.string.msg_library_filling), Modifier.statusBarsPadding())
         hasTracks == false -> NothingPlayableState(onSeeSkippedFiles)
         else -> Column(Modifier.fillMaxSize()) {
-            val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-            val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-            LibraryViewSwitch(order, view, viewModel::showView, Modifier.statusBarsPadding())
-            AnimatedContent(
-                targetState = view,
-                transitionSpec = { fadeIn(fadeInSpec) togetherWith fadeOut(fadeOutSpec) },
-                label = "libraryView",
-            ) { shown ->
-                when (shown) {
+            // The views side by side (owner, 13.12.2026): swiped between, and a tap in the switch slides there too,
+            // through the views between – as M3's tabs; in the user's order of the shown views, no wrapping
+            // Not saved with the screen: the model's view is the truth (a restore, a view hidden or reordered
+            // meanwhile, a new process on its start view); a page saved by the screen would override it
+            val pager = remember { PagerState(order.indexOf(view).coerceAtLeast(0)) { order.size } }
+            val pagerSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+            val orderNow by rememberUpdatedState(order)
+            var lastOrder by remember { mutableStateOf(order) }
+            // The model leads: a tap, Back, a view hidden or reordered in Settings
+            LaunchedEffect(view, order) {
+                val newOrder = order != lastOrder
+                lastOrder = order
+                val target = order.indexOf(view)
+                if (target < 0 || target >= pager.pageCount) return@LaunchedEffect
+                // A new order of views jumps (the page under the view changed places); a new view slides
+                if (newOrder) {
+                    pager.scrollToPage(target)
+                } else if (pager.currentPage != target || pager.currentPageOffsetFraction != 0f) {
+                    pager.animateScrollToPage(target, animationSpec = pagerSpec)
+                }
+            }
+            // A swipe coming to rest on a view makes it the model's (a step in its history) – only at a true rest:
+            // settledPage also moves between a drag and its fling, or when a slide is cut short by a tap or Back
+            LaunchedEffect(pager) {
+                snapshotFlow { pager.isScrollInProgress }.filter { !it }.collect {
+                    if (pager.currentPageOffsetFraction == 0f) {
+                        orderNow.getOrNull(pager.currentPage)?.let { if (it != viewModel.view.value) viewModel.showView(it) }
+                    }
+                }
+            }
+            // The switch follows the page a swipe or a slide is heading for
+            LibraryViewSwitch(order, order.getOrNull(pager.targetPage) ?: view, viewModel::showView, Modifier.statusBarsPadding())
+            HorizontalPager(state = pager, key = { order.getOrElse(it) { LibraryView.ALBUMS } }, modifier = Modifier.fillMaxSize()) { page ->
+                when (order.getOrElse(page) { view }) {
                     LibraryView.ALBUMS -> AlbumsView(viewModel, albumsGrid, onOpenAlbum)
                     LibraryView.ARTISTS -> ArtistsView(viewModel, artistsList, onOpenArtist)
                     LibraryView.TRACKS -> {

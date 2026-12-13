@@ -92,7 +92,7 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
      */
     val view = MutableStateFlow<LibraryView?>(null)
 
-    /** Views shown before the current one: Back returns to them. */
+    /** Views shown before the current one, each once: Back returns to them. */
     var viewHistory: List<LibraryView> = emptyList()
         private set
 
@@ -114,6 +114,8 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
                     showView(asked)
                 } else if (view.value !in shown) {
                     val first = shown.first()
+                    // History without repeats here too: the view moved to leaves it
+                    viewHistory.indexOf(first).takeIf { it >= 0 }?.let { viewHistory = viewHistory.take(it) }
                     view.value = first
                     app.preferences.setLastView(first)
                 }
@@ -135,7 +137,10 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
         }
         requested = null
         if (chosen == current) return
-        if (current != null) viewHistory = viewHistory + current
+        // History without repeats (owner, with swiping between views): going back to a view already in it cuts the
+        // history there, so Back walks each view at most once however many swipes it took
+        val seen = viewHistory.indexOf(chosen)
+        viewHistory = if (seen >= 0) viewHistory.take(seen) else if (current != null) viewHistory + current else viewHistory
         view.value = chosen
         viewModelScope.launch { app.preferences.setLastView(chosen) }
     }
