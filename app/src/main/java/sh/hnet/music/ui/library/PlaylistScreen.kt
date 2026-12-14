@@ -212,7 +212,12 @@ fun PlaylistScreen(
                 title = { Text(stringResource(R.string.title_reorder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     TooltipIconButton(R.drawable.ic_close, stringResource(R.string.content_description_cancel_reorder), {
-                        if (orderBefore.isNotEmpty() && orderBefore != rows.map { it.entry.id }) viewModel.reorderPlaylist(id, orderBefore)
+                        if (orderBefore.isNotEmpty() && orderBefore != rows.map { it.entry.id }) {
+                            // Waits for this order now, not for a drop's that may not have landed yet
+                            pendingOrder = orderBefore
+                            pendingSince = SystemClock.uptimeMillis()
+                            viewModel.reorderPlaylist(id, orderBefore)
+                        }
                         reordering = false
                     })
                 },

@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import sh.hnet.music.MusicApplication
 import sh.hnet.music.library.AlbumSort
 import sh.hnet.music.library.Albums
 import sh.hnet.music.library.Artists
+import sh.hnet.music.library.Genre
 import sh.hnet.music.library.GenreSort
 import sh.hnet.music.library.Genres
 import sh.hnet.music.library.PlaylistRepository
@@ -58,12 +60,17 @@ class SearchViewModel(private val app: MusicApplication) : ViewModel() {
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** The genres by name, sorted once per library change, not on every keystroke. */
+    private val genresByName: StateFlow<List<Genre>> = repository.genres
+        .map { Genres.sort(it?.genres.orEmpty(), GenreSort.NAME, Locale.getDefault()).items }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     @OptIn(FlowPreview::class)
-    val results: StateFlow<SearchResults> = combine(query.debounce(150), index, app.playlists.playlists, repository.genres) { query, index, playlists, genres ->
+    val results: StateFlow<SearchResults> = combine(query.debounce(150), index, app.playlists.playlists, genresByName) { query, index, playlists, genresByName ->
         val found = index?.search(query) ?: SearchResults()
         // Playlists and genres in name order before ranking, as the other kinds use the library's order
         val byName = PlaylistRepository.sort(playlists.orEmpty(), PlaylistSort.NAME, Locale.getDefault())
-        val genresByName = Genres.sort(genres?.genres.orEmpty(), GenreSort.NAME, Locale.getDefault()).items
         found.copy(
             playlists = index?.searchPlaylists(byName, query).orEmpty(),
             genres = index?.searchGenres(genresByName, query).orEmpty(),

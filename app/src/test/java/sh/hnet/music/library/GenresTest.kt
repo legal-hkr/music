@@ -28,6 +28,9 @@ class GenresTest {
         // "And" only goes after a split: a genre may start with it
         assertEquals(listOf("Andean"), Genres.split(listOf("Andean")))
         assertEquals(listOf("Electronic", "Rock"), Genres.split(listOf(" Electronic ", "", " ; ", "Rock", "rock")))
+        // Composed and decomposed spellings are one genre
+        assertEquals(Genres.key("\u00c9lectro"), Genres.key("E\u0301lectro"))
+        assertEquals(listOf("\u00c9lectro"), Genres.split(listOf("\u00c9lectro", "E\u0301lectro")))
         assertEquals(emptyList<String>(), Genres.split(emptyList()))
     }
 

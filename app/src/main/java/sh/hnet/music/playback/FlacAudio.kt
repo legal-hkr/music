@@ -71,7 +71,7 @@ internal class FlacMediaDecoder(val info: FlacStreamInfo, maxInputSize: Int) :
 
     init {
         // A verbatim frame of the largest block is the most an encoder writes; a little over it for the headers. At most
-        // 1 MB to begin with (16 buffers of it): a buffer grows for a larger frame, should one come
+        // 256 kB to begin with (16 buffers of it, and a hostile STREAMINFO may claim 16 MB): a buffer grows for a larger frame
         val verbatim = info.maxBlockSize * info.channels * (info.bitsPerSample + 1) / 8 + INPUT_SLACK
         setInitialInputBufferSize(minOf(if (maxInputSize != Format.NO_VALUE) maxInputSize else verbatim, MAX_INITIAL_INPUT))
     }
@@ -111,7 +111,8 @@ internal class FlacMediaDecoder(val info: FlacStreamInfo, maxInputSize: Int) :
     private companion object {
         const val BUFFERS = 16
         const val INPUT_SLACK = 1024
-        const val MAX_INITIAL_INPUT = 1 shl 20
+        /** 16 of them up front: enough for usual frames (a few tens of kB); a larger one grows its buffer. */
+        const val MAX_INITIAL_INPUT = 256 * 1024
 
         /** About 0.8 s at 44.1 kHz in blocks of 4096. */
         const val MAX_DAMAGED_IN_A_ROW = 8

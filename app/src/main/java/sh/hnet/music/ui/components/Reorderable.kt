@@ -93,6 +93,8 @@ class ReorderState internal constructor(
     fun isLifted(key: Any): Boolean = key == draggedKey || key == settlingKey
 
     internal fun start(key: Any) {
+        // One row at a time: a second finger on another handle is ignored
+        if (draggedKey != null && draggedKey != key) return
         val placed = info(key) ?: return
         // Picked up again while still gliding: from where it is drawn now
         val drawnAt = placed.offset + offsetOf(key)
@@ -107,8 +109,13 @@ class ReorderState internal constructor(
     }
 
     internal fun drag(delta: Float) {
-        draggedKey ?: return
-        desiredTop += delta
+        val key = draggedKey ?: return
+        // Never further than half a row past the list's edges: above or below them no row is under the dragged one to
+        // swap with, while the edge scrolling went on and carried its own place out of the list, ending the drag
+        val size = info(key)?.size ?: 0
+        val start = listState.layoutInfo.viewportStartOffset - size / 2f
+        val end = listState.layoutInfo.viewportEndOffset - size / 2f
+        desiredTop = (desiredTop + delta).coerceIn(start, maxOf(start, end))
         swapIfNeeded()
     }
 
@@ -129,8 +136,9 @@ class ReorderState internal constructor(
         onMove(key, target.key)
     }
 
-    internal fun end() {
-        val key = draggedKey ?: return
+    /** The drag of [key] ended (its handle's gesture); a gesture on another row, ignored at its start, ends nothing. */
+    internal fun end(key: Any) {
+        if (key != draggedKey) return
         // Held where the finger left it (offsetOf) until the glide starts from the list's layout of that moment
         gliding = false
         settlingKey = key
@@ -243,11 +251,11 @@ fun Modifier.dragHandle(state: ReorderState, key: Any): Modifier = pointerInput(
         state.start(key)
         try {
             drag(down.id) { change ->
-                state.drag(change.positionChange().y)
+                if (state.draggedKey == key) state.drag(change.positionChange().y)
                 change.consume()
             }
         } finally {
-            state.end()
+            state.end(key)
         }
     }
 }

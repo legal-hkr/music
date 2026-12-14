@@ -56,19 +56,29 @@ class LibraryRepository(private val dao: TrackDao, scanner: LibraryScanner, skip
         .flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
-    val albums: StateFlow<List<Album>?> = tracks
-        .map { it?.let(Albums::group) }
+    /**
+     * The tracks with their albums, made from one list together: artists and genres built from both never see new
+     * tracks with old albums (as combining the two flows did, once per change, building each twice).
+     */
+    private val grouped: StateFlow<Pair<List<LibraryTrack>, List<Album>>?> = tracks
+        .map { it?.let { list -> list to Albums.group(list) } }
         .flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    val artists: StateFlow<List<Artist>?> = combine(tracks, albums) { tracks, albums ->
-        if (tracks == null || albums == null) null else Artists.build(tracks, albums)
-    }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
+    val albums: StateFlow<List<Album>?> = grouped
+        .map { it?.second }
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    val artists: StateFlow<List<Artist>?> = grouped
+        .map { it?.let { (tracks, albums) -> Artists.build(tracks, albums) } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(scope, SharingStarted.Eagerly, null)
 
     /** The genres (SPEC-genres), made again with the library. */
-    val genres: StateFlow<GenreIndex?> = combine(tracks, albums) { tracks, albums ->
-        if (tracks == null || albums == null) null else Genres.build(tracks, albums)
-    }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
+    val genres: StateFlow<GenreIndex?> = grouped
+        .map { it?.let { (tracks, albums) -> Genres.build(tracks, albums) } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(scope, SharingStarted.Eagerly, null)
 
     val artistsByKey: StateFlow<Map<String, Artist>> = artists
         .map { list -> list.orEmpty().associateBy { it.key } }

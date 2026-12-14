@@ -44,11 +44,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.util.Locale
 import sh.hnet.music.R
 import sh.hnet.music.library.Genre
 import sh.hnet.music.library.GenreAlbum
-import sh.hnet.music.library.TrackSort
 import sh.hnet.music.library.Tracks
 import sh.hnet.music.ui.components.LocalBottomOverlay
 import sh.hnet.music.ui.components.TooltipIconButton
@@ -75,6 +73,7 @@ fun GenreScreen(
     val genre by remember(key) { viewModel.genre(key) }.collectAsStateWithLifecycle(null)
     // Play and Shuffle play the genre's tracks in the order of its "Show all" page (§5.1)
     val ordered by remember(key) { viewModel.genreTracks(key) }.collectAsStateWithLifecycle(null)
+    val topTracks by remember(key) { viewModel.genreTopTracks(key) }.collectAsStateWithLifecycle(null)
     val current by viewModel.playState.collectAsStateWithLifecycle(null to false)
     val list = rememberLazyListState()
     val titleShown by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
@@ -90,9 +89,8 @@ fun GenreScreen(
             navigationIcon = { TooltipIconButton(R.drawable.ic_arrow_back, stringResource(R.string.content_description_back), onBack) },
         )
         if (shown == null) return@Column
-        // Most played first, then by title, as an artist's Tracks (§5.4)
-        val counts by viewModel.playCounts.collectAsStateWithLifecycle()
-        val byPlays = remember(shown, counts) { Tracks.sort(shown.tracks, TrackSort.MOST_PLAYED, Locale.getDefault(), counts).items }
+        // Most played first, then by title, as an artist's Tracks (§5.4); sorted off the main thread
+        val byPlays = topTracks.orEmpty()
         val name = genreName(shown)
         LazyColumn(state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomOverlay.current), modifier = Modifier.fillMaxSize()) {
             item(key = "header") { Header(shown, name) }

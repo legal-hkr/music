@@ -1,14 +1,16 @@
 package sh.hnet.music.library
 
 import java.text.Collator
+import java.text.Normalizer
 import java.util.Locale
 import sh.hnet.music.data.LibraryTrack
 
 /**
  * A genre (SPEC-genres, GH #7): the tracks whose genre tag names it, as [Genres.split] reads the tags. [isNone] is
- * the "No genre" entry: the tracks without one.
+ * the "No genre" entry: the tracks without one. Not a data class: equality by identity, as a structural one walked
+ * every track and album of the genre on each comparison (state flows, Compose) – a new index makes new genres anyway.
  */
-data class Genre(
+class Genre(
     val key: String,
     /** The most common spelling in the library (the first one seen on a tie); empty for "No genre". */
     val name: String,
@@ -40,7 +42,7 @@ data class Genre(
 }
 
 /** An album as part of a genre: [tracks] of its tracks have the genre. */
-data class GenreAlbum(val album: Album, val tracks: Int) {
+class GenreAlbum(val album: Album, val tracks: Int) {
     /** The genre's share of the album is at least half. */
     val atLeastHalf: Boolean get() = tracks * 2 >= album.tracks.size
 }
@@ -73,7 +75,8 @@ object Genres {
 
     private const val ALBUM_LINE_MAX = 2
 
-    fun key(name: String): String = name.trim().lowercase(Locale.ROOT)
+    /** One genre however a tag writes it: composed (NFC) – "Électro" may come decomposed – and lower case. */
+    fun key(name: String): String = Normalizer.normalize(name.trim(), Normalizer.Form.NFC).lowercase(Locale.ROOT)
 
     private val SEPARATORS = Regex("[;,]")
     private val LEADING_AND = Regex("""^(?:&|and)(?:\s+|$)""", RegexOption.IGNORE_CASE)
@@ -159,7 +162,11 @@ object Genres {
         val comparator = when (order) {
             GenreSort.NAME -> byName
             GenreSort.TRACK_COUNT -> compareByDescending<Genre> { it.tracks.size }.then(byName)
-            GenreSort.MOST_PLAYED -> compareByDescending<Genre> { genre -> genre.tracks.sumOf { playCounts[it.documentUri] ?: 0 } }.then(byName)
+            GenreSort.MOST_PLAYED -> {
+                // Summed once per genre, not on every comparison
+                val plays = genres.associate { genre -> genre.key to genre.tracks.sumOf { playCounts[it.documentUri] ?: 0 } }
+                compareByDescending<Genre> { plays.getValue(it.key) }.then(byName)
+            }
         }
         val sorted = genres.sortedWith(comparator)
         val sections = if (order == GenreSort.NAME) sorted.map { Sections.letter(it.name, locale) } else sorted.map { "" }

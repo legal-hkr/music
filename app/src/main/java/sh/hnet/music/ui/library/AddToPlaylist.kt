@@ -300,7 +300,7 @@ private fun SaveQueueDialog(
                     Spacer(Modifier.size(16.dp))
                     val replaced = target.tracks.size + target.missing
                     Text(
-                        boldNamesResource(R.string.msg_replace_playlist, target.playlist.name, replaced.toString(), tracks.size.toString()),
+                        boldNamesResource(R.string.msg_replace_playlist, target.playlist.name, formatCount(replaced), formatCount(tracks.size)),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

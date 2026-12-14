@@ -266,7 +266,8 @@ class PlayerConnection(private val context: Context) {
      * on, as Next – to the following track in play order, after the last to the first while a repeat is on
      * (Repeat one goes on repeating the new one; Media3 alone would end there), playing or paused as before;
      * without a repeat the last one stops on the track before it, paused at its start – Media3 alone would end
-     * on the queue's first track with Next still on. Undo puts it back above the new current track, as played.
+     * on the queue's first track with Next still on. Undo puts it back at its index: above the new current track,
+     * as played – or, for the last one, after the track it stopped on, to come again.
      */
     fun remove(index: Int): Boolean {
         val c = controller ?: return false

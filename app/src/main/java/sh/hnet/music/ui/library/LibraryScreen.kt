@@ -5,7 +5,9 @@ package sh.hnet.music.ui.library
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,6 +38,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -179,10 +182,14 @@ fun LibraryScreen(
                 lastOrder = order
                 val target = order.indexOf(view)
                 if (target < 0 || target >= pager.pageCount) return@LaunchedEffect
-                // A new order of views jumps (the page under the view changed places); a new view slides
+                // A new order of views jumps (the page under the view changed places); a new view slides. A fling still
+                // settling holds the pager at user-input priority and would cancel the slide, then report its own page:
+                // it is stopped first, so a tap or Back during a fling isn't lost (its offset isn't 0, so it reports nothing)
                 if (newOrder) {
+                    pager.stopScroll(MutatePriority.UserInput)
                     pager.scrollToPage(target)
                 } else if (pager.currentPage != target || pager.currentPageOffsetFraction != 0f) {
+                    pager.stopScroll(MutatePriority.UserInput)
                     pager.animateScrollToPage(target, animationSpec = pagerSpec)
                 }
             }
@@ -197,7 +204,7 @@ fun LibraryScreen(
             }
             // The switch follows the page a swipe or a slide is heading for
             LibraryViewSwitch(order, order.getOrNull(pager.targetPage) ?: view, viewModel::showView, Modifier.statusBarsPadding())
-            HorizontalPager(state = pager, key = { order.getOrElse(it) { LibraryView.ALBUMS } }, modifier = Modifier.fillMaxSize()) { page ->
+            HorizontalPager(state = pager, key = { order.getOrNull(it) ?: it }, modifier = Modifier.fillMaxSize()) { page ->
                 when (order.getOrElse(page) { view }) {
                     LibraryView.ALBUMS -> AlbumsView(viewModel, albumsGrid, onOpenAlbum)
                     LibraryView.ARTISTS -> ArtistsView(viewModel, artistsList, onOpenArtist)
@@ -250,9 +257,12 @@ fun LibraryViewSwitch(views: List<LibraryView>, selected: LibraryView, onSelect:
                     ToggleButton(
                         checked = isSelected,
                         onCheckedChange = { if (it) onSelect(item) },
-                        shapes = when (index) {
-                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                            views.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        shapes = when {
+                            // One view shown: a lone toggle button as M3 draws it (round; a rounded square when checked – M3's
+                            // own behaviour, kept by the owner)
+                            views.size == 1 -> ToggleButtonDefaults.shapesFor(ButtonDefaults.MinHeight)
+                            index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            index == views.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                         },
                         // Selected: secondary container, fully round; the shape morph is the toggle's own

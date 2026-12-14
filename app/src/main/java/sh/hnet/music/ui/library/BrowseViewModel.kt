@@ -2,6 +2,9 @@ package sh.hnet.music.ui.library
 
 import android.net.Uri
 import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.time.LocalDate
@@ -93,7 +96,8 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     val view = MutableStateFlow<LibraryView?>(null)
 
     /** Views shown before the current one, each once: Back returns to them. */
-    var viewHistory: List<LibraryView> = emptyList()
+    // State: the Library's Back handler is enabled by it, and the history may shrink without the view changing
+    var viewHistory by mutableStateOf<List<LibraryView>>(emptyList())
         private set
 
     init {
@@ -108,8 +112,11 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
             // comes when it is shown
             visibleViews.collect { shown ->
                 viewHistory = viewHistory.filter { it in shown }
-                val asked = requested?.takeIf { it in shown && SystemClock.elapsedRealtime() - requestedAt < REQUEST_WAIT_MS }
-                requested = null
+                // Order and hidden views come as two flows: a request stays until it is met or too old, not dropped by an
+                // emission that mixes the new order with the old hidden views
+                val fresh = SystemClock.elapsedRealtime() - requestedAt < REQUEST_WAIT_MS
+                val asked = requested?.takeIf { it in shown && fresh }
+                if (asked != null || !fresh) requested = null
                 if (asked != null) {
                     showView(asked)
                 } else if (view.value !in shown) {
@@ -245,6 +252,14 @@ class BrowseViewModel(private val app: MusicApplication) : ViewModel() {
     /** A genre's tracks in the Tracks view's order: its "Show all" page, and what Play and Shuffle play (SPEC-genres §5.4). */
     fun genreTracks(key: String): Flow<Sorted<LibraryTrack>?> = combine(genre(key), trackSort, repository.playCounts, listLocale) { genre, sort, counts, locale ->
         genre?.let { Tracks.sort(it.tracks, sort, locale, counts) }
+    }.flowOn(Dispatchers.Default)
+
+    /**
+     * A genre's tracks most played first, then by title (its page's Tracks, SPEC-genres §5.4), sorted off the main
+     * thread – a genre may have thousands of tracks, and the order comes again with every listen and library change.
+     */
+    fun genreTopTracks(key: String): Flow<List<LibraryTrack>?> = combine(genre(key), repository.playCounts, listLocale) { genre, counts, locale ->
+        genre?.let { Tracks.sort(it.tracks, TrackSort.MOST_PLAYED, locale, counts).items }
     }.flowOn(Dispatchers.Default)
 
     /** The albums a genre has at least half of, in the Albums view's order, without section headers (its "Show all" page). */

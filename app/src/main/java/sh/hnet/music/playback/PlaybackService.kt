@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
@@ -285,7 +286,10 @@ class PlaybackService : MediaSessionService() {
     private fun skipIfSilent(player: ExoPlayer, tracks: Tracks) {
         if (tracks.isEmpty || tracks.isTypeSelected(C.TRACK_TYPE_AUDIO)) return
         val format = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO }?.getTrackFormat(0)
-        skipFailed(player, PlaybackProblem.Kind.NO_DECODER, PlaybackProblem.formatName(format?.sampleMimeType))
+        // FLAC and ALAC are always Music's own: a file its decoder refuses (no or a broken STREAMINFO / config) is
+        // damaged, not a format this phone lacks
+        val own = format?.sampleMimeType == MimeTypes.AUDIO_FLAC || format?.sampleMimeType == MimeTypes.AUDIO_ALAC
+        skipFailed(player, if (own) PlaybackProblem.Kind.DAMAGED else PlaybackProblem.Kind.NO_DECODER, PlaybackProblem.formatName(format?.sampleMimeType))
     }
 
     /** To Music's own controllers only: a notification or a car's controller has no use for it. */
