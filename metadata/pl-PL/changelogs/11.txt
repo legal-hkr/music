@@ -1,0 +1,10 @@
+v0.3.7
+
+Nowości:
+- Gatunki: karta Gatunki, strona każdego gatunku, gatunki obok roku albumu i w wyszukiwaniu (GH #7)
+- Karty biblioteki można ukrywać i przełączać przesunięciem (GH #11)
+- W kolejce każdy utwór, także odtwarzany, można przenieść lub usunąć; „Zapisz” zapisuje całą kolejkę (GH #10)
+- Języki: niemiecki, hiszpański, francuski, japoński i chiński uproszczony (GH #6)
+
+Poprawki:
+- FLAC nie gra już na niektórych telefonach jako szybki, głośny szum – aplikacja dekoduje go sama (GH #2)

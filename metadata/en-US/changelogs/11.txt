@@ -1,0 +1,10 @@
+v0.3.7
+
+New:
+- Genres: a Genres view, a page for each genre, genres next to an album’s year and in Search (GH #7)
+- Library views can be hidden, and swiped between (GH #11)
+- The queue works as one list: any track, the playing one too, can be moved or removed; Save stores the whole queue (GH #10)
+- New languages: German, Spanish, French, Japanese and Simplified Chinese (GH #6)
+
+Fixes:
+- FLAC no longer plays as fast, loud noise on some phones: Music now decodes it itself (GH #2)

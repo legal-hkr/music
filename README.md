@@ -2,7 +2,7 @@
 
 A private, offline music player for Android with DSD, bit-perfect USB output and a parametric equalizer.
 
-**Current version**: v0.3.6
+**Current version**: v0.3.7
 
 Source code and releases: [git.hnet.sh/hkr/music](https://git.hnet.sh/hkr/music)
 
@@ -21,7 +21,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 ### Library
 
 - **Your folders only**: Add the folders with your music through Android’s folder picker; Music sees nothing else on the phone
-- **Albums, artists, tracks, playlists and genres**: Five views in the order you choose, with the ones you don’t need hidden, opening on the one you pick or the last one used; albums group by album and album artist, with compilations and multi-disc albums grouped properly. Albums, artists, tracks and genres have section headers that follow the sort order: letters, years, or this year’s months for Recently added
+- **Albums, artists, tracks, playlists and genres**: Five views in the order you choose, swiped between, with the ones you don’t need hidden, opening on the one you pick or the last one used; albums group by album and album artist, with compilations and multi-disc albums grouped properly. Albums, artists, tracks and genres have section headers that follow the sort order: letters, years, or this year’s months for Recently added
 - **Genres**: Read from the files’ genre tags (several in one tag split at semicolons and commas); each genre has its own page with its albums and tracks, and an album’s page names its genres next to the year
 - **Search**: Albums, artists, genres, tracks and playlists at once, ignoring diacritics
 - **Scanning**: New and changed files are picked up on every start, or on demand; very short files (sounds, voice notes) can be left out
@@ -35,8 +35,8 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 - **Equalizer**: Parametric, up to 20 peak and shelf filters with a pre-amp and a response curve; your own presets, and import and export of Equalizer APO text (the format AutoEq publishes)
 - **Output devices**: Music remembers the outputs it has played on – the speaker, wired and Bluetooth headphones, USB DACs – and each can have its own equalizer preset, applied when playback switches to it. Bluetooth devices are told apart by name, so no extra permission is needed
 - **Bit-perfect output**: With a USB DAC, the audio goes out unchanged at each file’s own sample rate, bypassing the system mixer; switched on for each DAC separately, and the Output page shows what the connected device accepts
-- **Sound path**: The output button in the volume bar opens a page that shows the path of the sound: the file, what Music does to it (DSD conversion or DoP, ReplayGain, the equalizer, the volume) and what the device receives, and, when a USB DAC with bit-perfect output on goes through the system mixer, the reason why. The ReplayGain, DSD and equalizer steps open their settings
-- **Queue**: Reorder, remove with Undo, save as a playlist; the queue shows shuffle and repeat as they play and is kept across restarts
+- **Sound path**: The output button next to the volume button on Now playing opens a sheet with the path of the sound: the file, what Music does to it (DSD conversion or DoP, ReplayGain, the equalizer, the volume) and what the device receives, and, when a USB DAC with bit-perfect output on goes through the system mixer, the reason why. The ReplayGain, DSD and equalizer steps open their settings
+- **Queue**: One list, as in the classic desktop players: any track – played, playing or to come – can be moved anywhere or removed with Undo, and the whole queue saved as a playlist; it shows shuffle and repeat as they play and is kept across restarts
 - **Now playing**: Cover, technical details of the file, the ReplayGain applied or bit-perfect output, seek bar, volume with the output in use (which opens the sound path), and the track’s tags
 
 ### Playlists
@@ -47,7 +47,7 @@ Music plays the audio files in the folders you choose and nothing else. It has n
 ### Interface
 
 - **Material 3 Expressive** design with your phone’s colors
-- **Home-screen widgets**: Now playing with playback controls, a playlist of your choice to play or shuffle, and the covers of your most played albums; all sit directly on the wallpaper, without a background
+- **Home-screen widgets**: Now playing with playback controls, a playlist of your choice to play or shuffle, and the covers of your most played albums; they sit directly on the wallpaper, and Now playing also comes on a card
 
 ### Settings
 
@@ -94,4 +94,5 @@ Development happens on [git.hnet.sh](https://git.hnet.sh/hkr/music), where the r
 
 ## Acknowledgments
 
+- [lofx-lee](https://github.com/lofx-lee) – the Simplified Chinese translation (GH #6)
 - [Claude](https://claude.ai) by Anthropic – AI assistant that provided valuable support during the development process, helping with code implementation, architecture decisions, and documentation

@@ -1,9 +1,10 @@
 Muzyka odtwarza pliki z wybranych folderów i nic więcej. Nie ma uprawnienia dostępu do Internetu, nie prosi o dostęp do pamięci ani multimediów i nie zbiera żadnych danych: biblioteka, playlisty i ustawienia pozostają w telefonie.
 
 Biblioteka:
-- Albumy, wykonawcy, utwory i playlisty, w wybranej kolejności
+- Albumy, wykonawcy, utwory, playlisty i gatunki, w wybranej kolejności; niepotrzebne karty można ukryć
 - Nagłówki sekcji zgodne z sortowaniem: litery, lata albo miesiące
 - Kompilacje i albumy wielopłytowe poprawnie pogrupowane
+- Gatunki z tagów plików, każdy z własną stroną albumów i utworów
 - Wyszukiwanie w całej bibliotece, także bez znaków diakrytycznych
 - Nowe i zmienione pliki wykrywane przy każdym uruchomieniu; bardzo krótkie pliki można pominąć
 - Najczęściej odtwarzane utwory, na podstawie prostego licznika odtworzeń
@@ -15,7 +16,7 @@ Odtwarzanie:
 - Osobny preset korektora dla każdego wyjścia – głośnika, słuchawek, urządzenia Bluetooth, przetwornika USB – stosowany automatycznie po przełączeniu na to wyjście
 - Wyjście bit-perfect dla przetworników USB, włączane osobno dla każdego z nich: dźwięk bez zmian, z częstotliwością próbkowania pliku, a DSD bez konwersji (DoP), jeśli przetwornik to obsługuje
 - Droga dźwięku w jednym miejscu: plik, zmiany wprowadzane przez aplikację i to, co trafia do urządzenia
-- Kolejka z możliwością przestawiania utworów, pokazująca na bieżąco odtwarzanie losowe i powtarzanie, zachowywana między uruchomieniami
+- Kolejka, w której każdy utwór, także odtwarzany, można przenieść lub usunąć, a całość zapisać jako playlistę; pokazuje na bieżąco odtwarzanie losowe i powtarzanie i jest zachowywana między uruchomieniami
 - Szczegóły techniczne pliku i jego tagi na ekranie odtwarzania
 
 Playlisty:
@@ -25,5 +26,5 @@ Playlisty:
 A także:
 - Widżety na ekran główny: „Teraz gra”, „Playlista” i „Najczęściej odtwarzane albumy”
 - Kopia zapasowa ustawień, playlist, presetów korektora i zapamiętanych urządzeń w wybranym pliku
-- Język polski lub angielski, niezależnie od języka systemu
+- Języki: polski, angielski, niemiecki, hiszpański, francuski, japoński i chiński uproszczony, niezależnie od języka systemu
 - Wygląd Material 3 Expressive w kolorach systemu
