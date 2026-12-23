@@ -593,13 +593,18 @@ fun MusicApp(openNowPlaying: Int = 0, openPlaylist: Pair<Int, Long> = 0 to -1L) 
             settingsOpen = if (settingsOpen?.startsWith(DEVICE_PAGE) == true && !deviceFromPlayer) "output" else null
         }
         BackHandler(enabled = settingsOpen != null) { leaveSettings() }
-        PredictiveBackHandler(enabled = nowPlaying.targetState && !detailsOpen && !equalizerOpen && settingsOpen == null && !outputOpen) { events ->
+        // Seeking makes closed the target at the gesture's first move: the handler stays on until the gesture ends
+        var backGesture by remember { mutableStateOf(false) }
+        PredictiveBackHandler(enabled = (nowPlaying.targetState || backGesture) && !detailsOpen && !equalizerOpen && settingsOpen == null && !outputOpen) { events ->
+            backGesture = true
             try {
                 events.collect { nowPlaying.seekTo(it.progress, targetState = false) }
             } catch (canceled: CancellationException) {
                 // The gesture was canceled: back to fully open
                 scope.launch { nowPlaying.animateTo(true) }
                 throw canceled
+            } finally {
+                backGesture = false
             }
             // Closing disables this handler, which cancels its coroutine: run outside it
             scope.launch { nowPlaying.animateTo(false) }
