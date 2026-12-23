@@ -221,7 +221,7 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
     val pressed by interaction.collectIsPressedAsState()
     val touching = dragged || pressed
     val sliderState = remember { SliderState() }
-    LaunchedEffect(state.currentId, state.isPlaying) {
+    LaunchedEffect(state.currentId, state.isPlaying, state.jumps) {
         while (true) {
             position = player.positionMs()
             if (!state.isPlaying) break
@@ -233,10 +233,8 @@ private fun SeekBar(state: PlayerState, player: PlayerConnection, libraryDuratio
     val known = state.durationMs.takeIf { it > 0 } ?: libraryDurationMs?.takeIf { it > 0 }
     val duration = known ?: 1
     // The player leads unless the finger does
-    // The queue has ended: rewound to 0:00 (SPEC-now-playing-v2 §5.2)
-    val at = if (state.ended) 0L else position
-    SideEffect { if (!touching && known != null) sliderState.value = (at.toFloat() / duration).coerceIn(0f, 1f) }
-    val shown = if (touching) (sliderState.value * duration).toLong() else at.coerceAtMost(duration)
+    SideEffect { if (!touching && known != null) sliderState.value = (position.toFloat() / duration).coerceIn(0f, 1f) }
+    val shown = if (touching) (sliderState.value * duration).toLong() else position.coerceAtMost(duration)
     val value = stringResource(R.string.desc_seek_position, formatDuration(shown), formatDuration(known ?: 0))
     val back = stringResource(R.string.label_seek_back)
     val forward = stringResource(R.string.label_seek_forward)

@@ -147,6 +147,13 @@ class PlaybackService : MediaSessionService() {
                     )
                 ) scheduleSave()
                 if (events.contains(Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)) gainSink.shuffle = player.shuffleModeEnabled
+                // The queue played through without a repeat: back at its first track, paused, so Play starts it again
+                // wherever it is pressed – a car's or a watch's plain Play would only repeat the last track (owner's
+                // decision). Here, after every listener heard of the end, not in the middle of telling them
+                if (events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) && player.playbackState == Player.STATE_ENDED && player.mediaItemCount > 0) {
+                    player.pause()
+                    player.seekToDefaultPosition(player.currentTimeline.getFirstWindowIndex(player.shuffleModeEnabled))
+                }
             }
 
             // A file that can't be played (gone, unreadable) is skipped rather than stopping the queue

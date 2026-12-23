@@ -118,7 +118,6 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
         val previous = remember { MutableInteractionSource() }
         val playPause = remember { MutableInteractionSource() }
         val next = remember { MutableInteractionSource() }
-        val endReason = stringResource(R.string.desc_end_of_queue)
         // Weights as the sizes, in a group exactly as wide as the three squares: square at rest. The
         // group stretches its buttons to its height, so previous and next wrap theirs, centered
         ButtonGroup(
@@ -137,13 +136,12 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
             customItem(
                 buttonGroupContent = {
                     val (icon, label) = when {
-                        state.ended -> R.drawable.ic_replay to R.string.content_description_replay
                         state.isPlaying -> R.drawable.ic_pause to R.string.content_description_pause
                         else -> R.drawable.ic_play_arrow to R.string.content_description_play
                     }
                     FilledIconToggleButton(
                         checked = state.isPlaying,
-                        onCheckedChange = { if (state.ended) player.playFromStart() else player.togglePlayPause() },
+                        onCheckedChange = { player.togglePlayPause() },
                         shapes = IconButtonDefaults.toggleableShapes(shape = RoundedCornerShape(PAUSED_RADIUS), checkedShape = CircleShape),
                         // The same colors playing or paused: the shape tells them apart
                         colors = IconButtonDefaults.filledIconToggleButtonColors(
@@ -166,7 +164,7 @@ fun Transport(state: PlayerState, player: PlayerConnection) = BoxWithConstraints
                         R.drawable.ic_skip_next,
                         stringResource(R.string.content_description_next),
                         next,
-                        Modifier.animateWidth(next).weight(SIDE_RATIO).wrapContentHeight().height(side).semantics { if (state.ended) stateDescription = endReason },
+                        Modifier.animateWidth(next).weight(SIDE_RATIO).wrapContentHeight().height(side),
                         enabled = state.hasNext,
                     ) { player.next() }
                 },
