@@ -1,0 +1,11 @@
+v0.3.8
+
+Changes:
+- The mini player now grows into Now playing, its cover, title and buttons moving to their places
+- A queue played to its end goes back to its first track, paused
+- Updated libraries and build tools
+
+Fixes:
+- Watch and car apps can control playback again, not just show it
+- The Back gesture on Now playing follows your finger
+- The wide widgets no longer cut off their last button on screens with five columns
